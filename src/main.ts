@@ -393,7 +393,9 @@ function goToStep(step: StepId): void {
   caNav.hidden = !isCa;
 
   document.querySelectorAll<HTMLButtonElement>('[data-ca-step]').forEach(btn => {
-    btn.classList.toggle('is-active', btn.dataset.caStep === step);
+    const active = btn.dataset.caStep === step;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
   });
 
   const navToolsBtn = document.getElementById('nav-tools-btn');
@@ -927,14 +929,14 @@ function renderAll(): void {
     const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(pack.aiExplanationPrompt)}`;
 
     heroSlot.innerHTML = `
-      <div class="card" style="border-top:3px solid var(--navy);">
+      <div class="card">
         <div class="action-top">
           <span class="badge badge-ok">Checked against official Income Tax rules</span>
           ${routing.form === 'ITR-7' ? '<span class="badge badge-warn">BETA · Draft schema</span>' : ''}
         </div>
         <h2>${viewMode === 'ca' ? `Download Official ${esc(routing.form)} JSON` : 'Download your ready-to-upload tax file'}</h2>
         <p class="subtitle">${viewMode === 'ca' ? 'Validated against vendored CBDT draft-04 JSON schema before download.' : `Saves your official ${esc(routing.form)} (.json) file to your Downloads folder — accepted directly by incometax.gov.in.`}</p>
-        <div class="btn-row">
+        <div class="file-cta-row">
           ${exportDraft ? `<button type="button" id="download-itr-btn" class="btn btn-primary btn-lg">${viewMode === 'ca' ? `Download ${esc(routing.form)} JSON` : 'Download Your Tax File'}</button>` : ''}
           <button type="button" id="download-state-btn" class="btn btn-secondary">Save backup (.json)</button>
         </div>
@@ -975,29 +977,34 @@ function renderAll(): void {
         </ol>
       </div>
 
-      <div class="card">
-        <h2>Your verified numbers (${esc(routing.form)})</h2>
-        <div class="mobile-cards">
-          ${pack.manualFilingSheet
-            .map(
-              row => `<div class="mobile-row-card">
-                <div class="mobile-row-top"><strong>${esc(row.schedule)} · ${esc(row.field)}</strong><span class="mobile-row-amt">${esc(row.amountOrValue)}</span></div>
-                <div class="mobile-row-sub">${esc(row.note)}</div>
-              </div>`
-            )
-            .join('')}
-        </div>
-        <div class="table-wrap desktop-table-only">
-          <table>
-            <thead><tr><th>Schedule</th><th>Field</th><th class="num">Amount / Value</th><th>Note</th></tr></thead>
-            <tbody>${pack.manualFilingSheet
+      <details class="card accordion-card" ${viewMode === 'ca' ? 'open' : ''}>
+        <summary class="accordion-head">
+          <span class="accordion-title">${viewMode === 'ca' ? `Schedule-by-Schedule Filing Sheet (${esc(routing.form)})` : `View full schedule breakdown (${esc(routing.form)})`}</span>
+          <span class="accordion-meta">${pack.manualFilingSheet.length} rows</span>
+        </summary>
+        <div class="accordion-body">
+          <div class="mobile-cards">
+            ${pack.manualFilingSheet
               .map(
-                row => `<tr><td><strong>${esc(row.schedule)}</strong></td><td>${esc(row.field)}</td><td class="num"><strong>${esc(row.amountOrValue)}</strong></td><td>${esc(row.note)}</td></tr>`
+                row => `<div class="mobile-row-card">
+                  <div class="mobile-row-top"><strong>${esc(row.schedule)} · ${esc(row.field)}</strong><span class="mobile-row-amt">${esc(row.amountOrValue)}</span></div>
+                  <div class="mobile-row-sub">${esc(row.note)}</div>
+                </div>`
               )
-              .join('')}</tbody>
-          </table>
+              .join('')}
+          </div>
+          <div class="table-wrap desktop-table-only">
+            <table>
+              <thead><tr><th>Schedule</th><th>Field</th><th class="num">Amount / Value</th><th>Note</th></tr></thead>
+              <tbody>${pack.manualFilingSheet
+                .map(
+                  row => `<tr><td><strong>${esc(row.schedule)}</strong></td><td>${esc(row.field)}</td><td class="num"><strong>${esc(row.amountOrValue)}</strong></td><td>${esc(row.note)}</td></tr>`
+                )
+                .join('')}</tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </details>
 
       <details class="card accordion-card">
         <summary class="accordion-head">

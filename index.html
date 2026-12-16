@@ -25,12 +25,11 @@
         <div class="topbar-controls">
           <div class="mode-switch" role="group" aria-label="View mode">
             <button type="button" class="mode-btn is-active" data-mode="simple" aria-pressed="true">Simple</button>
-            <button type="button" class="mode-btn" data-mode="ca" aria-pressed="false">CA View</button>
+            <button type="button" class="mode-btn" data-mode="ca" aria-pressed="false">CA<span class="ca-word"> View</span></button>
           </div>
-          <button type="button" id="privacy-btn" class="privacy-pill" aria-haspopup="dialog" aria-controls="privacy-dialog">
+          <button type="button" id="privacy-btn" class="privacy-pill" aria-haspopup="dialog" aria-controls="privacy-dialog" aria-label="Privacy and your data">
             <span class="status-dot dot-ok" aria-hidden="true"></span>
             <span class="privacy-pill-full">Private</span>
-            <span class="privacy-pill-short">Private</span>
           </button>
           <label class="era-wrap">
             <span class="sr-only">Select financial year</span>
@@ -51,10 +50,10 @@
 
       <!-- CA Mode Direct Navigation Bar (hidden in Simple Mode) -->
       <nav id="ca-nav" class="ca-nav" role="tablist" aria-label="CA View Sections" hidden>
-        <button type="button" class="ca-tab is-active" data-ca-step="numbers">1. Inputs &amp; Schedules</button>
-        <button type="button" class="ca-tab" data-ca-step="result">2. Regime &amp; CBDT Checks</button>
-        <button type="button" class="ca-tab" data-ca-step="file">3. ITR JSON Export</button>
-        <button type="button" class="ca-tab" data-ca-step="tools">4. Tools &amp; Notices</button>
+        <button type="button" role="tab" aria-selected="true" class="ca-tab is-active" data-ca-step="numbers"><span class="ca-tab-short">Inputs</span><span class="ca-tab-full">1. Inputs &amp; Schedules</span></button>
+        <button type="button" role="tab" aria-selected="false" class="ca-tab" data-ca-step="result"><span class="ca-tab-short">Tax</span><span class="ca-tab-full">2. Regime &amp; CBDT Checks</span></button>
+        <button type="button" role="tab" aria-selected="false" class="ca-tab" data-ca-step="file"><span class="ca-tab-short">Export</span><span class="ca-tab-full">3. ITR JSON Export</span></button>
+        <button type="button" role="tab" aria-selected="false" class="ca-tab" data-ca-step="tools"><span class="ca-tab-short">Tools</span><span class="ca-tab-full">4. Tools &amp; Notices</span></button>
       </nav>
 
       <!-- Simple Mode Progress Bar (hidden on Start screen and in CA Mode) -->
