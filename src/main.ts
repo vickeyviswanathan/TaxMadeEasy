@@ -1,4 +1,5 @@
 import type { ITRForm, TaxEra, TaxpayerInput } from './rules/types';
+import { COPY, type LangCode } from './i18n/translations';
 import { TAX_RULES_REGISTRY, formatSectionRef } from './rules/registry';
 import { DEFAULT_INPUT } from './rules/defaultInput';
 import { compareTaxRegimes, type RegimeBreakdown, type TaxComparisonResult } from './engine/tax';
@@ -95,6 +96,7 @@ const ITR_SCHEMA_FILES: Partial<Record<ITRForm, string>> = {
 
 const STARTED_KEY = 'taxmadeeasy.started.v1';
 const MODE_KEY = 'taxmadeeasy.mode.v1';
+const LANG_KEY = 'taxmadeeasy.lang.v1';
 
 const SIMPLE_FORM_COPY: Record<ITRForm, string> = {
   'ITR-1': 'We picked ITR-1 — the simplest form for salaried people.',
@@ -123,6 +125,8 @@ type ViewMode = 'simple' | 'ca';
 
 const hasSavedSession = Boolean(localStorage.getItem(STARTED_KEY));
 let viewMode: ViewMode = localStorage.getItem(MODE_KEY) === 'ca' ? 'ca' : 'simple';
+const savedLang = localStorage.getItem(LANG_KEY) as LangCode | null;
+let currentLang: LangCode = savedLang && savedLang in COPY ? savedLang : 'en';
 let state: TaxpayerInput = hasSavedSession ? loadPersistedState(localStorage) : { ...BLANK_INPUT };
 let noticeCases: NoticeCaseEntry[] = loadNoticeCases(localStorage);
 let manualNoticeId: string = NOTICE_CATALOG[0].id;
@@ -146,6 +150,7 @@ let toastTimer: number | null = null;
 const taxForm = document.getElementById('tax-form') as HTMLFormElement;
 const filingForm = document.getElementById('filing-details-form') as HTMLFormElement;
 const eraSelect = document.getElementById('era-select') as HTMLSelectElement;
+const langSelect = document.getElementById('lang-select') as HTMLSelectElement | null;
 const liveStatus = document.getElementById('live-status') as HTMLElement;
 const toastEl = document.getElementById('toast') as HTMLElement;
 const wizardNav = document.getElementById('wizard-nav') as HTMLElement;
@@ -286,7 +291,18 @@ function syncSourcesFromState(): void {
   }
 }
 
+function applyLanguage(): void {
+  const c = COPY[currentLang] ?? COPY.en;
+  document.documentElement.lang = currentLang;
+  if (langSelect) langSelect.value = currentLang;
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n as keyof typeof c | undefined;
+    if (key && c[key]) el.textContent = c[key];
+  });
+}
+
 function updateSourceTogglesUI(): void {
+  const c = COPY[currentLang] ?? COPY.en;
   document.querySelectorAll<HTMLButtonElement>('[data-source]').forEach(btn => {
     const on = selectedSources.has(btn.dataset.source || '');
     btn.classList.toggle('is-selected', on);
@@ -295,7 +311,7 @@ function updateSourceTogglesUI(): void {
   const nextBtn = document.getElementById('sources-next-btn');
   if (nextBtn) {
     nextBtn.textContent =
-      selectedSources.size === 0 ? 'None of these — just salary →' : `Continue (${selectedSources.size} selected) →`;
+      selectedSources.size === 0 ? c.srcNoneBtn : `Continue (${selectedSources.size} selected) →`;
   }
 }
 
@@ -820,16 +836,17 @@ function renderAll(): void {
 
   // SCREEN 4: YOUR ANSWER
   if (currentStep === 'result') {
+    const c = COPY[currentLang] ?? COPY.en;
     const resEl = document.getElementById('step-result') as HTMLElement;
     const totalPaid = (state.tdsTotal || 0) + (state.advanceTaxPaid || 0) + (state.selfAssessmentTaxPaid || 0);
     const maxTax = Math.max(comp.new.totalTaxPayable, comp.old.totalTaxPayable, 1);
 
     const headline =
       rec.netPayableOrRefund > 0
-        ? `You need to pay ${inr(rec.netPayableOrRefund)}`
+        ? c.payHeadline.replace('{amt}', inr(rec.netPayableOrRefund))
         : rec.netPayableOrRefund < 0
-          ? `You get a ${inr(Math.abs(rec.netPayableOrRefund))} refund`
-          : 'No extra tax to pay (₹0)';
+          ? c.refundHeadline.replace('{amt}', inr(Math.abs(rec.netPayableOrRefund)))
+          : c.zeroHeadline;
 
     const sub = isEntity
       ? `Total yearly tax is ${inr(rec.totalTaxPayable)} (${inr(totalPaid)} already paid). ${routing.reasons[0] || ''}`
@@ -839,11 +856,15 @@ function renderAll(): void {
 
     const formLine = viewMode === 'ca' ? routing.reasons[0] || '' : SIMPLE_FORM_COPY[routing.form];
     const netLineLabel =
-      rec.netPayableOrRefund > 0
-        ? 'Left to pay'
-        : rec.netPayableOrRefund < 0
-          ? 'Refund coming to your bank'
-          : 'Final balance';
+      rec.netPayableOrRefund > 0 ? c.receiptPay : rec.netPayableOrRefund < 0 ? c.receiptRefund : c.receiptZero;
+
+    const needsAuditDate = comp.taxAuditRequired || state.taxpayerType === 'company';
+    const dueDate = needsAuditDate ? '31 Oct 2026 (audit)' : '31 Jul 2026';
+
+    const proofNote =
+      !isEntity && comp.recommended === 'new'
+        ? `<div class="proof-note">✓ ${esc(c.newNoProofs)}</div>`
+        : '';
 
     const regimeHint = isEntity
       ? ''
@@ -853,18 +874,21 @@ function renderAll(): void {
       <div class="answer-hero ${rec.netPayableOrRefund > 0 ? 'is-pay' : ''}">
         <div class="answer-kicker">
           <span class="badge badge-ok">${esc(routing.form)}</span>
-          <span>${esc(formLine)}</span>
+          <span class="badge badge-warn">${esc(c.deadlineLabel)}: ${dueDate}</span>
         </div>
+        <p style="margin:0 0 8px; font-size:0.86rem; color:var(--muted);">${esc(formLine)}</p>
         <h1>${esc(headline)}</h1>
         <p>${esc(sub)}</p>
+        ${proofNote}
         <ul class="receipt-box">
-          <li><span>Total tax for the year</span><span class="num">${inr(rec.totalTaxPayable)}</span></li>
-          <li><span>Already paid (TDS / advance tax)</span><span class="num">− ${inr(totalPaid)}</span></li>
-          <li class="receipt-total"><span>${netLineLabel}</span><span class="num">${inr(Math.abs(rec.netPayableOrRefund))}</span></li>
+          <li><span>${esc(c.receiptTax)}</span><span class="num">${inr(rec.totalTaxPayable)}</span></li>
+          <li><span>${esc(c.receiptPaid)}</span><span class="num">− ${inr(totalPaid)}</span></li>
+          <li class="receipt-total"><span>${esc(netLineLabel)}</span><span class="num">${inr(Math.abs(rec.netPayableOrRefund))}</span></li>
         </ul>
         <div class="answer-actions">
-          <button type="button" id="go-file-btn" class="btn btn-primary btn-lg">${viewMode === 'ca' ? `Export Official ${esc(routing.form)} JSON →` : 'Download Your Tax File &amp; Steps →'}</button>
-          <button type="button" id="edit-numbers-btn" class="btn btn-secondary">Edit my numbers</button>
+          <button type="button" id="go-file-btn" class="btn btn-primary btn-lg">${viewMode === 'ca' ? `Export Official ${esc(routing.form)} JSON →` : esc(c.downloadFileBtn)}</button>
+          <button type="button" id="print-summary-btn" class="btn btn-secondary">${esc(c.printSummaryBtn)}</button>
+          <button type="button" id="edit-numbers-btn" class="btn btn-ghost">${esc(c.editNumbersBtn)}</button>
         </div>
       </div>
 
@@ -916,17 +940,27 @@ function renderAll(): void {
     `;
 
     document.getElementById('go-file-btn')?.addEventListener('click', () => goToStep('file'));
+    document.getElementById('print-summary-btn')?.addEventListener('click', () => window.print());
     document.getElementById('edit-numbers-btn')?.addEventListener('click', () => goToStep('numbers'));
     document.getElementById('open-tools-from-result')?.addEventListener('click', () => goToStep('tools'));
   }
 
   // SCREEN 5: DOWNLOAD & FILE ITR
   if (currentStep === 'file') {
+    const c = COPY[currentLang] ?? COPY.en;
     const heroSlot = document.getElementById('file-hero-slot') as HTMLElement;
     const bodySlot = document.getElementById('file-body-slot') as HTMLElement;
     const exportDraft = pack.itrJsonDraft ?? pack.itr1JsonDraft ?? pack.itr2JsonDraft;
     const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(pack.aiExplanationPrompt)}`;
     const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(pack.aiExplanationPrompt)}`;
+
+    const challanHtml =
+      rec.netPayableOrRefund > 0
+        ? `<details class="challan-box">
+            <summary>${esc(c.challanTitle.replace('{amt}', inr(rec.netPayableOrRefund)))}</summary>
+            <p>${esc(c.challanBody)}</p>
+          </details>`
+        : '';
 
     heroSlot.innerHTML = `
       <div class="card">
@@ -938,14 +972,16 @@ function renderAll(): void {
         <p class="subtitle">${viewMode === 'ca' ? 'Validated against vendored CBDT draft-04 JSON schema before download.' : `Saves your official ${esc(routing.form)} (.json) file to your Downloads folder — accepted directly by incometax.gov.in.`}</p>
         <div class="file-cta-row">
           ${exportDraft ? `<button type="button" id="download-itr-btn" class="btn btn-primary btn-lg">${viewMode === 'ca' ? `Download ${esc(routing.form)} JSON` : 'Download Your Tax File'}</button>` : ''}
-          <button type="button" id="download-state-btn" class="btn btn-secondary">Save backup (.json)</button>
+          <button type="button" id="file-print-btn" class="btn btn-secondary">${esc(c.printSummaryBtn)}</button>
+          <button type="button" id="download-state-btn" class="btn btn-ghost">Save backup (.json)</button>
         </div>
+        ${challanHtml}
         <div id="export-errors" hidden></div>
       </div>`;
 
     bodySlot.innerHTML = `
       <div class="card">
-        <h2>How to file on incometax.gov.in (tick off as you go)</h2>
+        <h2>${esc(c.portalTitle)}</h2>
         <ol class="portal-steps">
           <li class="portal-step">
             <label class="portal-check">
@@ -1026,6 +1062,7 @@ function renderAll(): void {
     if (dlItr && exportDraft) {
       dlItr.addEventListener('click', () => void validateAndDownloadITR(routing.form, exportDraft, dlItr as HTMLButtonElement));
     }
+    document.getElementById('file-print-btn')?.addEventListener('click', () => window.print());
     document.getElementById('download-state-btn')?.addEventListener('click', () => {
       downloadJson(state, `tax-case-backup-${new Date().toISOString().slice(0, 10)}.json`);
       showToast('Saved backup (.json).');
@@ -1224,7 +1261,12 @@ async function ingestSingleFile(file: File, password?: string): Promise<void> {
   syncFormsFromState();
   renderFileDrawer();
   renderAll();
-  showToast(`Added ${file.name} locally.`);
+  const filledCount = Object.keys(res.patch).length;
+  showToast(
+    filledCount > 0
+      ? `Added ${file.name} locally (${filledCount} field${filledCount === 1 ? '' : 's'} auto-filled).`
+      : `Opened ${file.name}, but couldn't auto-read its numbers — please type them below.`
+  );
 }
 
 async function handleFiles(files: FileList | null): Promise<void> {
@@ -1353,6 +1395,20 @@ for (const formEl of [taxForm, filingForm]) {
     renderAll();
   });
 }
+langSelect?.addEventListener('change', () => {
+  const next = (langSelect.value as LangCode) || 'en';
+  if (next in COPY) {
+    currentLang = next;
+    try {
+      localStorage.setItem(LANG_KEY, currentLang);
+    } catch {
+      // Ignore
+    }
+    applyLanguage();
+    renderAll();
+  }
+});
+
 eraSelect.addEventListener('change', () => {
   state = { ...state, era: eraSelect.value as TaxEra };
   saveState();
@@ -1388,6 +1444,7 @@ document.getElementById('clear-all-storage-btn')?.addEventListener('click', () =
 
 syncSourcesFromState();
 syncFormsFromState();
+applyLanguage();
 document.body.classList.toggle('mode-ca', viewMode === 'ca');
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(btn => {
   const active = btn.dataset.mode === viewMode;

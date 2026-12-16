@@ -192,6 +192,25 @@ body.mode-ca .ca-only { display: inline; font-weight: 500; color: var(--muted); 
   cursor: pointer;
   white-space: nowrap;
 }
+.lang-wrap {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+}
+.topbar .lang-wrap select {
+  min-height: 32px;
+  height: 32px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
 .desktop-only-pill, .desktop-only-era { display: none; }
 .mobile-meta-foot {
   margin: 10px 0 0;
@@ -302,6 +321,40 @@ body.mode-ca .ca-only { display: inline; font-weight: 500; color: var(--muted); 
   padding-left: 18px;
 }
 .helper-drawer li { margin: 5px 0; }
+.helper-text {
+  margin: 6px 0 0;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+.proof-note {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ok);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.challan-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+.challan-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--warn);
+}
+.challan-box p {
+  margin: 8px 0 0;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
 .group-kicker {
   margin: 20px 0 10px;
   font-size: 0.8rem;
@@ -790,4 +843,13 @@ pre.prompt-box { margin: 0; background: #0b1f3a; color: #f8fafc; padding: 12px; 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  body { background: #ffffff; color: #000000; padding: 0; font-size: 12pt; }
+  .topbar, .wizard-nav, .progress-track, .ca-nav, .toast, .answer-actions, .file-cta-row, .text-link, .helper-drawer, button { display: none !important; }
+  .card, .answer-hero { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+  .regime-grid { grid-template-columns: repeat(2, 1fr); }
+  .mobile-cards { display: none !important; }
+  .desktop-table-only { display: block !important; }
 }

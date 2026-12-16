@@ -27,6 +27,17 @@
             <button type="button" class="mode-btn is-active" data-mode="simple" aria-pressed="true">Simple</button>
             <button type="button" class="mode-btn" data-mode="ca" aria-pressed="false">CA<span class="ca-word"> View</span></button>
           </div>
+          <label class="lang-wrap">
+            <span class="sr-only">Language</span>
+            <select id="lang-select" aria-label="Choose language">
+              <option value="en">EN</option>
+              <option value="hi">हिन्दी</option>
+              <option value="ta">தமிழ்</option>
+              <option value="te">తెలుగు</option>
+              <option value="kn">ಕನ್ನಡ</option>
+              <option value="mr">मराठी</option>
+            </select>
+          </label>
           <button type="button" id="privacy-btn" class="privacy-pill desktop-only-pill" aria-haspopup="dialog" aria-controls="privacy-dialog">
             <span class="status-dot dot-ok" aria-hidden="true"></span>
             <span>Private</span>
@@ -69,21 +80,26 @@
       <!-- SCREEN 0: CALM START (Simple Mode) -->
       <section id="step-start" class="wizard-step narrow">
         <div class="card hero-start">
-          <h1>File your taxes without paying a CA.</h1>
-          <p class="lead">
+          <h1 data-i18n="heroTitle">File your taxes without paying a CA.</h1>
+          <p class="lead" data-i18n="heroLead">
             Add your Form 16 or answer 3 easy questions. We check for notice traps, find your lowest tax, and prepare your ready-to-upload file for Apr 2025 – Mar 2026.
           </p>
           <p class="reassure">
             <span class="status-dot dot-ok" aria-hidden="true"></span>
-            Private: your files stay on your phone or laptop and are never sent online.
+            <span data-i18n="reassure">Private: your files stay on your phone or laptop and are never sent online.</span>
           </p>
           <div class="start-actions">
-            <button type="button" id="start-upload-btn" class="btn btn-primary btn-lg btn-block">Add Form 16 or Bank PDF</button>
-            <button type="button" id="start-questions-btn" class="btn btn-secondary btn-lg btn-block">Type my numbers instead →</button>
+            <button type="button" id="start-upload-btn" class="btn btn-primary btn-lg btn-block" data-i18n="btnUpload">Add Form 16 or Bank PDF</button>
+            <button type="button" id="start-questions-btn" class="btn btn-secondary btn-lg btn-block" data-i18n="btnQuestions">Type my numbers instead →</button>
           </div>
 
           <details class="helper-drawer">
-            <summary>Don't know where to get Form 16 or bank interest?</summary>
+            <summary data-i18n="needFileTitle">Do I even need to file an ITR?</summary>
+            <p class="helper-text" data-i18n="needFileBody">You must file if yearly income is above ₹4 Lakh (New Rules) or ₹2.5L–₹3L (Old Rules), OR if you want a refund of deducted TDS, OR if you hold foreign assets/crypto.</p>
+          </details>
+
+          <details class="helper-drawer">
+            <summary data-i18n="whereDocsTitle">Don't know where to get Form 16 or bank interest?</summary>
             <ul>
               <li><strong>Form 16:</strong> Sent by your office HR/payroll every June.</li>
               <li><strong>Bank / FD interest:</strong> Bank app → <em>Statements → Tax / Interest Certificate</em>.</li>
@@ -92,28 +108,28 @@
           </details>
 
           <div class="start-footer">
-            <button type="button" id="start-sample-btn" class="text-link">Try an example first</button>
-            <button type="button" id="start-resume-btn" class="text-link" hidden>Resume my saved numbers →</button>
+            <button type="button" id="start-sample-btn" class="text-link" data-i18n="trySample">Try an example first</button>
+            <button type="button" id="start-resume-btn" class="text-link" data-i18n="resumeSaved" hidden>Resume my saved numbers →</button>
           </div>
         </div>
         <p class="mobile-meta-foot">
-          <button type="button" id="mobile-privacy-link" class="text-link">Privacy &amp; clear data</button>
+          <button type="button" id="mobile-privacy-link" class="text-link" data-i18n="privacyLink">Privacy &amp; clear data</button>
         </p>
       </section>
 
       <!-- SCREEN 1: WHO IS THIS FOR? -->
       <section id="step-who" class="wizard-step narrow" hidden>
-        <h2 class="q-title">Who is this tax return for?</h2>
-        <p class="q-sub">Tap one — we'll pick the right government form for you.</p>
+        <h2 class="q-title" data-i18n="whoTitle">Who is this tax return for?</h2>
+        <p class="q-sub" data-i18n="whoSub">Tap one — we'll pick the right government form for you.</p>
 
         <div class="choice-list" role="group" aria-label="Personal tax return">
           <button type="button" class="choice-row is-featured" data-who="individual">
-            <span><strong>Myself (Personal tax return)</strong><small>Salary, shares, mutual funds, freelance, or side income</small></span>
+            <span><strong data-i18n="whoMyself">Myself (Personal tax return)</strong><small data-i18n="whoMyselfSub">Salary, shares, mutual funds, freelance, or side income</small></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
         </div>
 
-        <p class="group-kicker">Or filing for a family, business, or trust?</p>
+        <p class="group-kicker" data-i18n="whoOtherGroup">Or filing for a family, business, or trust?</p>
         <div class="choice-list" role="group" aria-label="Business, family, or trust">
           <button type="button" class="choice-row" data-who="huf">
             <span><strong>Hindu Undivided Family (HUF)</strong><small>Joint family tax return</small></span>
@@ -136,32 +152,32 @@
 
       <!-- SCREEN 2: WHAT DID YOU EARN FROM? -->
       <section id="step-sources" class="wizard-step narrow" hidden>
-        <h2 class="q-title">Besides salary, did you have any of these?</h2>
-        <p class="q-sub">Tap any that apply — skip anything you didn't have.</p>
+        <h2 class="q-title" data-i18n="sourcesTitle">Besides salary, did you have any of these?</h2>
+        <p class="q-sub" data-i18n="sourcesSub">Tap any that apply — skip anything you didn't have.</p>
         <div class="choice-list" role="group" aria-label="Other income sources">
           <button type="button" class="choice-row is-toggle" data-source="stocks" aria-pressed="false">
-            <span><strong>Sold shares or mutual funds</strong><small>Zerodha, Groww, Upstox, Coin, etc.</small></span>
+            <span><strong data-i18n="srcStocks">Sold shares or mutual funds</strong><small>Zerodha, Groww, Upstox, Coin, etc.</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="crypto" aria-pressed="false">
-            <span><strong>Crypto or foreign shares</strong><small>CoinDCX, Binance, US stocks, or company RSUs</small></span>
+            <span><strong data-i18n="srcCrypto">Crypto or foreign shares</strong><small>CoinDCX, Binance, US stocks, or company RSUs</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="freelance" aria-pressed="false">
-            <span><strong>Freelance or small business</strong><small>Consulting, shop, YouTube, or gig work</small></span>
+            <span><strong data-i18n="srcFreelance">Freelance or small business</strong><small>Consulting, shop, YouTube, or gig work</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="fno" aria-pressed="false">
-            <span><strong>Futures &amp; Options (F&amp;O) or full business</strong><small>F&amp;O trading or regular business accounts</small></span>
+            <span><strong data-i18n="srcFno">Futures &amp; Options (F&amp;O) or full business</strong><small>F&amp;O trading or regular business accounts</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="housing" aria-pressed="false">
-            <span><strong>House rent or home loan</strong><small>Rent you paid, rental income, or home-loan interest</small></span>
+            <span><strong data-i18n="srcHousing">House rent or home loan</strong><small>Rent you paid, rental income, or home-loan interest</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
         </div>
         <div class="step-cta">
-          <button type="button" id="sources-next-btn" class="btn btn-primary btn-lg btn-block">None of these — just salary →</button>
+          <button type="button" id="sources-next-btn" class="btn btn-primary btn-lg btn-block" data-i18n="srcNoneBtn">None of these — just salary →</button>
         </div>
       </section>
 
@@ -169,7 +185,7 @@
       <section id="step-numbers" class="wizard-step medium" hidden>
         <div class="numbers-head">
           <div>
-            <h2 class="q-title" id="numbers-heading" style="margin-bottom:2px;">Enter your yearly numbers</h2>
+            <h2 class="q-title" id="numbers-heading" data-i18n="numbersTitle" style="margin-bottom:2px;">Enter your yearly numbers</h2>
             <p class="q-sub" id="numbers-form-reason" style="margin-bottom:0;"></p>
           </div>
           <div class="btn-row">
@@ -225,27 +241,27 @@
             <legend>Your main income &amp; tax already paid (full year in ₹)</legend>
             <div class="field-row two-col">
               <label>
-                <span class="label-row"><span>Yearly salary (before tax)</span><span class="inr-hint" data-hint-for="grossSalary"></span></span>
+                <span class="label-row"><span data-i18n="salaryLabel">Yearly salary (before tax)</span><span class="inr-hint" data-hint-for="grossSalary"></span></span>
                 <input type="number" name="grossSalary" min="0" step="1000" inputmode="numeric" placeholder="e.g. 1200000" />
-                <span class="field-help">Full 12-month total, not monthly take-home. Look for "Gross Salary" on Form 16.</span>
+                <span class="field-help" data-i18n="salaryHelp">Full 12-month total. On Form 16, copy Part B → Line 1(d) "Gross Salary".</span>
                 <span id="salary-sanity-nudge" class="sanity-nudge" hidden></span>
               </label>
               <label>
-                <span class="label-row"><span>Bank &amp; FD interest</span><span class="inr-hint" data-hint-for="otherSourcesInterest"></span></span>
+                <span class="label-row"><span data-i18n="interestLabel">Bank &amp; FD interest</span><span class="inr-hint" data-hint-for="otherSourcesInterest"></span></span>
                 <input type="number" name="otherSourcesInterest" min="0" step="500" inputmode="numeric" placeholder="0" />
                 <span class="field-help">Savings account + FD interest earned during the year.</span>
               </label>
             </div>
             <div class="field-row two-col">
               <label>
-                <span class="label-row"><span>Dividends (from shares / MFs)</span><span class="inr-hint" data-hint-for="dividends"></span></span>
+                <span class="label-row"><span data-i18n="dividendsLabel">Dividends (from shares / MFs)</span><span class="inr-hint" data-hint-for="dividends"></span></span>
                 <input type="number" name="dividends" min="0" step="500" inputmode="numeric" placeholder="0" />
                 <span class="field-help">Leave 0 if you didn't receive dividends.</span>
               </label>
               <label>
-                <span class="label-row"><span>Tax already cut (TDS)</span><span class="inr-hint" data-hint-for="tdsTotal"></span></span>
+                <span class="label-row"><span data-i18n="tdsLabel">Tax already cut (TDS)</span><span class="inr-hint" data-hint-for="tdsTotal"></span></span>
                 <input type="number" name="tdsTotal" min="0" step="1000" inputmode="numeric" placeholder="0" />
-                <span class="field-help">Tax already deducted by your office or bank. Put 0 if unsure.</span>
+                <span class="field-help" data-i18n="tdsHelp">On Form 16, copy Part A → "Total Tax Deducted". Put 0 if unsure.</span>
               </label>
             </div>
           </fieldset>
@@ -450,7 +466,7 @@
           </details>
 
           <div class="step-cta">
-            <button type="button" id="calc-tax-btn" class="btn btn-primary btn-lg btn-block">Calculate My Tax →</button>
+            <button type="button" id="calc-tax-btn" class="btn btn-primary btn-lg btn-block" data-i18n="calcBtn">Calculate My Tax →</button>
           </div>
         </form>
       </section>
@@ -523,11 +539,11 @@
     <!-- Privacy & Data Modal -->
     <dialog id="privacy-dialog" class="modal" aria-labelledby="privacy-title">
       <div class="modal-head">
-        <h2 id="privacy-title">Your Privacy &amp; Data</h2>
+        <h2 id="privacy-title" data-i18n="privacyTitle">Your Privacy &amp; Data</h2>
         <button type="button" id="privacy-close-btn" class="btn btn-ghost btn-sm" aria-label="Close privacy dialog">Close</button>
       </div>
       <div class="modal-body">
-        <p><strong>Everything stays on your phone or laptop.</strong> This app has no server and never sends your Form 16, bank PDFs, PAN, or income online.</p>
+        <p><strong data-i18n="privacyIntro">Everything stays on your phone or laptop. This app has no server and never sends your Form 16, bank PDFs, PAN, or income online.</strong></p>
         <ul class="plain-list">
           <li><strong>Saved in this browser:</strong> Your numbers, notice log, and snapshots stay in your browser's local storage so you don't lose work if you refresh.</li>
           <li><strong>Files you add:</strong> PDFs, photos, and CSVs are read only on your device and cleared when you close the tab.</li>
@@ -536,8 +552,8 @@
         </ul>
       </div>
       <div class="modal-foot">
-        <button type="button" id="clear-all-storage-btn" class="btn btn-danger-outline">Clear all browser data</button>
-        <button type="button" id="privacy-done-btn" class="btn btn-primary">Done</button>
+        <button type="button" id="clear-all-storage-btn" class="btn btn-danger-outline" data-i18n="clearDataBtn">Clear all browser data</button>
+        <button type="button" id="privacy-done-btn" class="btn btn-primary" data-i18n="doneBtn">Done</button>
       </div>
     </dialog>
 
