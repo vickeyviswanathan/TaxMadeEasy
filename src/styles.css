@@ -54,7 +54,7 @@ body {
   width: 100%;
   max-width: 920px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 12px;
 }
 
 /* ── Slim Single-Line Topbar ───────────────────────────────── */
@@ -88,9 +88,9 @@ body {
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: var(--navy);
   color: #ffffff;
   display: inline-flex;
@@ -100,7 +100,7 @@ body {
 }
 
 .brand-name {
-  font-size: 0.96rem;
+  font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -179,15 +179,15 @@ body.mode-ca .ca-only { display: inline; font-weight: 500; color: var(--muted); 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
-  min-width: 36px;
-  padding: 0 10px;
+  gap: 5px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--ok-border);
   background: var(--ok-bg);
   color: var(--ok);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -580,10 +580,10 @@ input[type="text"], input[type="number"], input[type="password"], input[type="da
   gap: 0;
 }
 .topbar .era-wrap select {
-  min-height: 36px;
-  height: 36px;
-  font-size: 0.78rem;
-  padding: 6px 10px;
+  min-height: 32px;
+  height: 32px;
+  font-size: 0.72rem;
+  padding: 4px 6px;
   line-height: 1.2;
   border-radius: 999px;
 }
