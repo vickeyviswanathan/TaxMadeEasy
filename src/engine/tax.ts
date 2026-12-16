@@ -61,10 +61,16 @@ export function computeRegime(input: TaxpayerInput, regime: TaxRegime, rules: Ye
   const hraExemption = isNew ? 0 : Math.min(pos(input.hraExemption), grossSalary);
   const netSalary = Math.max(0, grossSalary - standardDeduction - hraExemption);
 
-  // House property: Old allows up to ₹2L loss set-off; New disallows self-occupied HP loss set-off
+  // House property: Old allows up to ₹2L self-occupied 24(b) loss set-off; New disallows HP loss set-off.
+  // If the user filled homeLoanInterest directly (and left netHousePropertyIncome at 0), apply it cleanly without double-counting.
+  const explicitHp = Number(input.netHousePropertyIncome) || 0;
+  const effectiveHp = explicitHp !== 0 ? explicitHp : -pos(input.homeLoanInterest);
   const hpIncome = isNew
-    ? Math.max(0, Number(input.netHousePropertyIncome) || 0)
-    : Math.max(-rules.housePropertyLossSetoffLimit, Number(input.netHousePropertyIncome) || 0);
+    ? Math.max(0, explicitHp)
+    : Math.max(-rules.housePropertyLossSetoffLimit, effectiveHp);
+  if (!isNew && explicitHp === 0 && pos(input.homeLoanInterest) > 0) {
+    trace.push(`Old Regime Sec 24(b) home-loan interest deduction: ₹${Math.abs(hpIncome).toLocaleString('en-IN')} (cap ₹2L)`);
+  }
 
   const businessAndTrading =
     (Number(input.businessNetProfit) || 0) +

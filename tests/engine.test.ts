@@ -268,4 +268,16 @@ describe('Local Parsers & CA Advisory Pack', () => {
     expect(pack.actions.length).toBeGreaterThan(0);
     expect(pack.itr1JsonDraft).not.toBeNull();
   });
+
+  it('applies homeLoanInterest u/s 24(b) (capped at ₹2L) in Old Regime only, without double-counting', () => {
+    const withLoan = compareTaxRegimes(baseInput({ grossSalary: 1_500_000, homeLoanInterest: 250_000 }));
+    const withoutLoan = compareTaxRegimes(baseInput({ grossSalary: 1_500_000, homeLoanInterest: 0 }));
+    // Old Regime reduces taxable income by ₹2,00,000 cap; New Regime disallows it
+    expect(withoutLoan.old.normalTaxableIncome - withLoan.old.normalTaxableIncome).toBe(200_000);
+    expect(withLoan.new.normalTaxableIncome).toBe(withoutLoan.new.normalTaxableIncome);
+
+    // Explicit netHousePropertyIncome takes precedence (no double-counting)
+    const explicit = compareTaxRegimes(baseInput({ grossSalary: 1_500_000, netHousePropertyIncome: -150_000, homeLoanInterest: 200_000 }));
+    expect(withoutLoan.old.normalTaxableIncome - explicit.old.normalTaxableIncome).toBe(150_000);
+  });
 });

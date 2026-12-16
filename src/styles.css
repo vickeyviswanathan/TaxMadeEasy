@@ -217,6 +217,13 @@ body.mode-ca .ca-only-era { display: inline-flex; }
   margin: 10px 0 0;
   text-align: center;
 }
+.rules-foot {
+  margin: 28px auto 0;
+  max-width: 820px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
 
 .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .dot-ok { background: var(--ok); }
