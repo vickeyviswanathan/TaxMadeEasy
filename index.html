@@ -23,16 +23,20 @@
         </button>
 
         <div class="topbar-controls">
+          <div class="mode-switch" role="group" aria-label="View mode">
+            <button type="button" class="mode-btn is-active" data-mode="simple" aria-pressed="true">Simple</button>
+            <button type="button" class="mode-btn" data-mode="ca" aria-pressed="false">CA View</button>
+          </div>
           <button type="button" id="privacy-btn" class="privacy-pill" aria-haspopup="dialog" aria-controls="privacy-dialog">
             <span class="status-dot dot-ok" aria-hidden="true"></span>
-            <span class="privacy-pill-full">Private · Stays on device</span>
+            <span class="privacy-pill-full">Private</span>
             <span class="privacy-pill-short">Private</span>
           </button>
           <label class="era-wrap">
             <span class="sr-only">Select financial year</span>
             <select id="era-select" aria-label="Select financial year">
               <option value="AY_2026_27_ACT_1961">FY 25–26</option>
-              <option value="TY_2026_27_ACT_2025">FY 26–27 (New Act)</option>
+              <option value="TY_2026_27_ACT_2025">FY 26–27</option>
             </select>
           </label>
         </div>
@@ -42,10 +46,18 @@
     <main class="container app-main">
       <div id="live-status" class="sr-only" aria-live="polite"></div>
 
-      <!-- Hidden shared file input used by Start screen & Numbers screen -->
+      <!-- Shared local file input -->
       <input type="file" id="file-input" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.json,.csv,.xlsx,.xls,.txt" hidden />
 
-      <!-- Progress bar (hidden on Start screen) -->
+      <!-- CA Mode Direct Navigation Bar (hidden in Simple Mode) -->
+      <nav id="ca-nav" class="ca-nav" role="tablist" aria-label="CA View Sections" hidden>
+        <button type="button" class="ca-tab is-active" data-ca-step="numbers">1. Inputs &amp; Schedules</button>
+        <button type="button" class="ca-tab" data-ca-step="result">2. Regime &amp; CBDT Checks</button>
+        <button type="button" class="ca-tab" data-ca-step="file">3. ITR JSON Export</button>
+        <button type="button" class="ca-tab" data-ca-step="tools">4. Tools &amp; Notices</button>
+      </nav>
+
+      <!-- Simple Mode Progress Bar (hidden on Start screen and in CA Mode) -->
       <div id="wizard-nav" class="wizard-nav" hidden>
         <button type="button" id="back-btn" class="btn btn-ghost btn-sm">← Back</button>
         <span id="wizard-step-label" class="step-label"></span>
@@ -55,21 +67,31 @@
         <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
       </div>
 
-      <!-- SCREEN 0: CALM START (Zero fake numbers, zero summary box, zero clutter) -->
+      <!-- SCREEN 0: CALM START (Simple Mode) -->
       <section id="step-start" class="wizard-step narrow">
         <div class="card hero-start">
-          <h1>File your Indian tax return without the confusion.</h1>
+          <h1>Know your tax in 2 minutes. No CA jargon.</h1>
           <p class="lead">
-            Add your Form 16 or answer 3 quick questions. We pick the right form (ITR-1 to ITR-7), compare New vs. Old tax rules, and prepare your file.
+            Add your Form 16 or answer 3 easy questions. We pick the right form, show how to pay the least tax, and prepare your ready-to-upload file.
           </p>
           <p class="reassure">
             <span class="status-dot dot-ok" aria-hidden="true"></span>
             Your files stay on your phone or laptop and are never sent online.
           </p>
           <div class="start-actions">
-            <button type="button" id="start-upload-btn" class="btn btn-primary btn-lg btn-block">Add Form 16 / Bank PDFs</button>
-            <button type="button" id="start-questions-btn" class="btn btn-secondary btn-lg btn-block">Answer 3 quick questions →</button>
+            <button type="button" id="start-upload-btn" class="btn btn-primary btn-lg btn-block">Add Form 16 or Bank PDF</button>
+            <button type="button" id="start-questions-btn" class="btn btn-secondary btn-lg btn-block">No files handy? Answer 3 easy questions →</button>
           </div>
+
+          <details class="helper-drawer">
+            <summary>Where do I get Form 16, bank interest, or AIS?</summary>
+            <ul>
+              <li><strong>Form 16:</strong> Sent by your company HR/payroll every June.</li>
+              <li><strong>Bank / FD interest:</strong> Open your bank app → <em>Statements → Tax / Interest Certificate</em>.</li>
+              <li><strong>AIS (optional):</strong> Log in at <code>incometax.gov.in</code> → <em>Services → AIS</em>.</li>
+            </ul>
+          </details>
+
           <div class="start-footer">
             <button type="button" id="start-sample-btn" class="text-link">Just exploring? Try a sample case</button>
             <button type="button" id="start-resume-btn" class="text-link" hidden>Resume my saved numbers →</button>
@@ -80,70 +102,78 @@
       <!-- SCREEN 1: WHO IS THIS FOR? -->
       <section id="step-who" class="wizard-step narrow" hidden>
         <h2 class="q-title">Who is this tax return for?</h2>
-        <p class="q-sub">Tap one — we'll pick the right ITR form automatically.</p>
-        <div class="choice-list" role="group" aria-label="Who is this tax return for">
-          <button type="button" class="choice-row" data-who="individual">
-            <span><strong>Myself (Individual)</strong><small>Salaried, freelancer, investor, or trader</small></span>
+        <p class="q-sub">Tap one — we'll pick the right government form for you.</p>
+
+        <div class="choice-list" role="group" aria-label="Personal tax return">
+          <button type="button" class="choice-row is-featured" data-who="individual">
+            <span><strong>Myself (Personal tax return)</strong><small>Salary, shares, mutual funds, freelance, or side income</small></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
+        </div>
+
+        <p class="group-kicker">Or filing for a family, business, or trust?</p>
+        <div class="choice-list" role="group" aria-label="Business, family, or trust">
           <button type="button" class="choice-row" data-who="huf">
-            <span><strong>HUF</strong><small>Hindu Undivided Family (ITR-2 / ITR-3)</small></span>
+            <span><strong>Hindu Undivided Family (HUF)</strong><small>Joint family tax return</small></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
           <button type="button" class="choice-row" data-who="firm_llp">
-            <span><strong>Partnership Firm / LLP</strong><small>Files ITR-5 with partner details</small></span>
+            <span><strong>Partnership Firm / LLP</strong><small>Registered firm or LLP with partners</small></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
           <button type="button" class="choice-row" data-who="company">
-            <span><strong>Company</strong><small>Domestic / private company (ITR-6 &amp; MAT)</small></span>
+            <span><strong>Company</strong><small>Private or domestic company</small></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
           <button type="button" class="choice-row" data-who="trust_aop">
-            <span><strong>Trust / Society / NGO</strong><small>Charitable or religious institution (ITR-7)</small></span>
+            <span><strong>Trust / Society / NGO</strong><small>Charitable or religious institution</small></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
         </div>
       </section>
 
-      <!-- SCREEN 2: WHAT DID YOU EARN FROM? (Only for Individual / HUF) -->
+      <!-- SCREEN 2: WHAT DID YOU EARN FROM? -->
       <section id="step-sources" class="wizard-step narrow" hidden>
         <h2 class="q-title">Besides salary, did you have any of these?</h2>
-        <p class="q-sub">Tap any that apply so we only show you the boxes you need.</p>
+        <p class="q-sub">Tap any that apply — skip anything you didn't have.</p>
         <div class="choice-list" role="group" aria-label="Other income sources">
           <button type="button" class="choice-row is-toggle" data-source="stocks" aria-pressed="false">
-            <span><strong>Stocks or Mutual Funds</strong><small>Sold shares or mutual funds this year</small></span>
+            <span><strong>Sold shares or mutual funds</strong><small>Zerodha, Groww, Upstox, Coin, etc.</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="crypto" aria-pressed="false">
-            <span><strong>Crypto or Foreign Assets</strong><small>Crypto trades, Binance/Bybit, US stocks, or RSUs</small></span>
+            <span><strong>Crypto or foreign shares</strong><small>CoinDCX, Binance, US stocks, or company RSUs</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="freelance" aria-pressed="false">
-            <span><strong>Freelance or Small Business</strong><small>Simple presumptive tax (44AD / 44ADA · ITR-4)</small></span>
+            <span><strong>Freelance or small business</strong><small>Consulting, shop, YouTube, or gig work</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="fno" aria-pressed="false">
-            <span><strong>F&amp;O Trading or Full Business Books</strong><small>Futures &amp; Options or regular accounts (ITR-3)</small></span>
+            <span><strong>Futures &amp; Options (F&amp;O) or full business</strong><small>F&amp;O trading or regular business accounts</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
           <button type="button" class="choice-row is-toggle" data-source="housing" aria-pressed="false">
-            <span><strong>House Rent or Home Loan</strong><small>Rental income, HRA rent paid, or home-loan interest</small></span>
+            <span><strong>House rent or home loan</strong><small>Rent you paid, rental income, or home-loan interest</small></span>
             <span class="check-box" aria-hidden="true"></span>
           </button>
         </div>
         <div class="step-cta">
-          <button type="button" id="sources-next-btn" class="btn btn-primary btn-lg btn-block">Just salary &amp; bank interest →</button>
+          <button type="button" id="sources-next-btn" class="btn btn-primary btn-lg btn-block">None of these — just salary →</button>
         </div>
       </section>
 
-      <!-- SCREEN 3: ONLY THE NUMBERS THAT APPLY -->
+      <!-- SCREEN 3: NUMBERS (Focused in Simple Mode, Full Workbench in CA Mode) -->
       <section id="step-numbers" class="wizard-step medium" hidden>
         <div class="numbers-head">
           <div>
-            <h2 class="q-title" style="margin-bottom:2px;">Enter your numbers</h2>
+            <h2 class="q-title" id="numbers-heading" style="margin-bottom:2px;">Enter your yearly numbers</h2>
             <p class="q-sub" id="numbers-form-reason" style="margin-bottom:0;"></p>
           </div>
-          <button type="button" id="numbers-upload-btn" class="btn btn-secondary btn-sm">+ Add PDF / CSV</button>
+          <div class="btn-row">
+            <button type="button" id="numbers-upload-btn" class="btn btn-secondary btn-sm">+ Add PDF / CSV</button>
+            <button type="button" id="ca-sample-btn" class="btn btn-ghost btn-sm" hidden>Load sample</button>
+          </div>
         </div>
 
         <div id="parse-progress" class="parse-progress" hidden aria-live="polite"></div>
@@ -158,64 +188,99 @@
         <div id="file-review-drawer" class="file-drawer" hidden></div>
 
         <form id="tax-form" novalidate>
-          <!-- Core Salary / Interest (shown for Individual / HUF) -->
-          <fieldset class="card" id="grp-core">
-            <legend>Salary, bank interest &amp; tax already cut (₹ per year)</legend>
-            <div class="field-row two-col">
-              <label>
-                <span class="label-row"><span>Yearly salary (before tax)</span><span class="inr-hint" data-hint-for="grossSalary"></span></span>
-                <input type="number" name="grossSalary" min="0" step="1000" inputmode="numeric" placeholder="e.g. 1200000" />
+          <!-- CA Mode Quick Entity/Profile Bar (only visible in CA View) -->
+          <fieldset class="card" id="grp-ca-profile" hidden>
+            <legend>Assessee Profile (ITR 1–7 Router)</legend>
+            <div class="field-row">
+              <label>Taxpayer Type
+                <select name="taxpayerType">
+                  <option value="individual">Individual (ITR-1/2/3/4)</option>
+                  <option value="huf">HUF (ITR-2/3)</option>
+                  <option value="firm_llp">Firm / LLP (ITR-5)</option>
+                  <option value="company">Company (ITR-6)</option>
+                  <option value="trust_aop">Trust / Institution (ITR-7)</option>
+                </select>
               </label>
-              <label>
-                <span class="label-row"><span>Bank &amp; FD interest</span><span class="inr-hint" data-hint-for="otherSourcesInterest"></span></span>
-                <input type="number" name="otherSourcesInterest" min="0" step="500" inputmode="numeric" placeholder="0" />
+              <label>Residency
+                <select name="residency">
+                  <option value="ROR">ROR (Resident)</option>
+                  <option value="RNOR">RNOR</option>
+                  <option value="NRI">NRI</option>
+                </select>
               </label>
-            </div>
-            <div class="field-row two-col">
-              <label>
-                <span class="label-row"><span>Dividends (shares / MFs)</span><span class="inr-hint" data-hint-for="dividends"></span></span>
-                <input type="number" name="dividends" min="0" step="500" inputmode="numeric" placeholder="0" />
-              </label>
-              <label>
-                <span class="label-row"><span>Tax already cut (TDS)</span><span class="inr-hint" data-hint-for="tdsTotal"></span></span>
-                <input type="number" name="tdsTotal" min="0" step="1000" inputmode="numeric" placeholder="From Form 16 / bank" />
+              <label>Age Bracket
+                <select name="age">
+                  <option value="under_60">Under 60</option>
+                  <option value="60_to_79">Senior (60–79)</option>
+                  <option value="80_plus">Super Senior (80+)</option>
+                </select>
               </label>
             </div>
           </fieldset>
 
-          <!-- Stocks / Mutual Funds (shown ONLY when selected) -->
+          <!-- Core Salary / Interest -->
+          <fieldset class="card" id="grp-core">
+            <legend>Your main income &amp; tax already paid (full year in ₹)</legend>
+            <div class="field-row two-col">
+              <label>
+                <span class="label-row"><span>Yearly salary (before tax)</span><span class="inr-hint" data-hint-for="grossSalary"></span></span>
+                <input type="number" name="grossSalary" min="0" step="1000" inputmode="numeric" placeholder="e.g. 1200000" />
+                <span class="field-help">Full 12-month total, not monthly take-home. Look for "Gross Salary" on Form 16.</span>
+                <span id="salary-sanity-nudge" class="sanity-nudge" hidden></span>
+              </label>
+              <label>
+                <span class="label-row"><span>Bank &amp; FD interest</span><span class="inr-hint" data-hint-for="otherSourcesInterest"></span></span>
+                <input type="number" name="otherSourcesInterest" min="0" step="500" inputmode="numeric" placeholder="0" />
+                <span class="field-help">Savings account + FD interest earned during the year.</span>
+              </label>
+            </div>
+            <div class="field-row two-col">
+              <label>
+                <span class="label-row"><span>Dividends (from shares / MFs)</span><span class="inr-hint" data-hint-for="dividends"></span></span>
+                <input type="number" name="dividends" min="0" step="500" inputmode="numeric" placeholder="0" />
+                <span class="field-help">Leave 0 if you didn't receive dividends.</span>
+              </label>
+              <label>
+                <span class="label-row"><span>Tax already cut (TDS)</span><span class="inr-hint" data-hint-for="tdsTotal"></span></span>
+                <input type="number" name="tdsTotal" min="0" step="1000" inputmode="numeric" placeholder="0" />
+                <span class="field-help">Tax already deducted by your office or bank. Put 0 if unsure.</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Stocks / Mutual Funds -->
           <fieldset class="card" id="grp-stocks" hidden>
-            <legend>Stocks &amp; mutual funds profit (₹)</legend>
+            <legend>Profit from shares &amp; mutual funds (₹)</legend>
             <div class="field-row">
               <label>
-                <span class="label-row"><span>Sold under 1 yr (20% tax)</span><span class="inr-hint" data-hint-for="stcg111A"></span></span>
+                <span class="label-row"><span>Sold within 1 year <span class="ca-only">(Sec 111A · 20%)</span></span><span class="inr-hint" data-hint-for="stcg111A"></span></span>
                 <input type="number" name="stcg111A" min="0" step="1000" inputmode="numeric" placeholder="0" />
               </label>
               <label>
-                <span class="label-row"><span>Held over 1 yr (12.5% &gt;1.25L)</span><span class="inr-hint" data-hint-for="ltcg112A"></span></span>
+                <span class="label-row"><span>Held over 1 year <span class="ca-only">(Sec 112A · 12.5% &gt;1.25L)</span></span><span class="inr-hint" data-hint-for="ltcg112A"></span></span>
                 <input type="number" name="ltcg112A" min="0" step="1000" inputmode="numeric" placeholder="0" />
               </label>
               <label>
-                <span class="label-row"><span>Other profit (gold / property)</span><span class="inr-hint" data-hint-for="otherCapitalGains"></span></span>
+                <span class="label-row"><span>Other profit (gold / property / debt)</span><span class="inr-hint" data-hint-for="otherCapitalGains"></span></span>
                 <input type="number" name="otherCapitalGains" min="0" step="1000" inputmode="numeric" placeholder="0" />
               </label>
             </div>
           </fieldset>
 
-          <!-- Crypto / Foreign (shown ONLY when selected) -->
+          <!-- Crypto / Foreign -->
           <fieldset class="card" id="grp-crypto" hidden>
             <legend>Crypto &amp; foreign assets (₹)</legend>
             <div class="field-row">
               <label>
-                <span class="label-row"><span>Crypto profit (flat 30% tax)</span><span class="inr-hint" data-hint-for="vdaNetGain"></span></span>
+                <span class="label-row"><span>Crypto profit <span class="ca-only">(Sec 115BBH · 30%)</span></span><span class="inr-hint" data-hint-for="vdaNetGain"></span></span>
                 <input type="number" name="vdaNetGain" min="0" step="1000" inputmode="numeric" placeholder="0" />
               </label>
               <label>
-                <span class="label-row"><span>Crypto loss (cannot cut tax)</span><span class="inr-hint" data-hint-for="vdaLoss"></span></span>
+                <span class="label-row"><span>Crypto loss (cannot reduce tax)</span><span class="inr-hint" data-hint-for="vdaLoss"></span></span>
                 <input type="number" name="vdaLoss" min="0" step="1000" inputmode="numeric" placeholder="0" />
               </label>
               <label>
-                <span class="label-row"><span>1% crypto tax cut (TDS 194S)</span><span class="inr-hint" data-hint-for="vdaTds194S"></span></span>
+                <span class="label-row"><span>1% crypto tax cut <span class="ca-only">(Sec 194S)</span></span><span class="inr-hint" data-hint-for="vdaTds194S"></span></span>
                 <input type="number" name="vdaTds194S" min="0" step="100" inputmode="numeric" placeholder="0" />
               </label>
             </div>
@@ -225,9 +290,9 @@
             </div>
           </fieldset>
 
-          <!-- Freelance / Business / F&O (shown ONLY when selected or Entity) -->
+          <!-- Freelance / Business / F&O -->
           <fieldset class="card" id="grp-business" hidden>
-            <legend>Business, freelancing &amp; F&amp;O (₹)</legend>
+            <legend>Freelance, business &amp; F&amp;O (₹)</legend>
             <div class="field-row">
               <label>Type of business
                 <select name="businessMode">
@@ -238,7 +303,7 @@
                 </select>
               </label>
               <label>
-                <span class="label-row"><span>Total sales / receipts</span><span class="inr-hint" data-hint-for="businessTurnover"></span></span>
+                <span class="label-row"><span>Total yearly sales / fees</span><span class="inr-hint" data-hint-for="businessTurnover"></span></span>
                 <input type="number" name="businessTurnover" min="0" step="10000" inputmode="numeric" placeholder="0" />
               </label>
               <label>
@@ -259,36 +324,36 @@
             </div>
           </fieldset>
 
-          <!-- House Rent / Home Loan (shown ONLY when selected) -->
+          <!-- House Rent / Home Loan -->
           <fieldset class="card" id="grp-housing" hidden>
-            <legend>House property, rent paid &amp; home loan (₹)</legend>
+            <legend>House rent &amp; home loan (₹)</legend>
             <div class="field-row two-col">
               <label>Houses owned <input type="number" name="housePropertyCount" min="0" max="20" inputmode="numeric" placeholder="0" /></label>
               <label>
-                <span class="label-row"><span>Net rent income / loan loss</span><span class="inr-hint" data-hint-for="netHousePropertyIncome"></span></span>
+                <span class="label-row"><span>Net rental income / loan loss</span><span class="inr-hint" data-hint-for="netHousePropertyIncome"></span></span>
                 <input type="number" name="netHousePropertyIncome" step="1000" inputmode="numeric" placeholder="0" />
               </label>
             </div>
             <div class="field-row">
               <label>
-                <span class="label-row"><span>Yearly rent paid (for HRA)</span><span class="inr-hint" data-hint-for="annualRentPaid"></span></span>
+                <span class="label-row"><span>Yearly rent you paid</span><span class="inr-hint" data-hint-for="annualRentPaid"></span></span>
                 <input type="number" name="annualRentPaid" min="0" step="6000" inputmode="numeric" placeholder="0" />
               </label>
               <label>
-                <span class="label-row"><span>HRA exemption (Form 16)</span><span class="inr-hint" data-hint-for="hraExemption"></span></span>
+                <span class="label-row"><span>HRA exemption (from Form 16)</span><span class="inr-hint" data-hint-for="hraExemption"></span></span>
                 <input type="number" name="hraExemption" min="0" step="1000" inputmode="numeric" placeholder="0" />
               </label>
               <label>
-                <span class="label-row"><span>Home-loan interest (max ₹2L)</span><span class="inr-hint" data-hint-for="homeLoanInterest"></span></span>
+                <span class="label-row"><span>Home-loan interest <span class="ca-only">(Sec 24(b) · max ₹2L)</span></span><span class="inr-hint" data-hint-for="homeLoanInterest"></span></span>
                 <input type="number" name="homeLoanInterest" min="0" step="5000" inputmode="numeric" placeholder="0" />
               </label>
             </div>
             <div class="check-row">
-              <label class="check"><input type="checkbox" name="hraMetroCity" /> I live in Delhi, Mumbai, Kolkata, or Chennai (50% HRA)</label>
+              <label class="check"><input type="checkbox" name="hraMetroCity" /> I live in Delhi, Mumbai, Kolkata, or Chennai</label>
             </div>
           </fieldset>
 
-          <!-- Entity / Business Books (shown ONLY for Firm / Company / Trust / Regular Books) -->
+          <!-- Entity / Business Books -->
           <fieldset class="card" id="grp-entity" hidden>
             <legend>Company, firm or trust details</legend>
             <div id="entity-fields" hidden>
@@ -334,64 +399,45 @@
             </div>
           </fieldset>
 
-          <!-- Optional single clean toggle for Deductions, Age/Residency & AIS -->
+          <!-- Optional Deductions & AIS -->
           <details class="card accordion-card" id="sec-optional-ded">
             <summary class="accordion-head">
-              <span class="accordion-title">+ Add tax-saving deductions, age/NRI, or AIS check</span>
+              <span class="accordion-title" id="ded-summary-title">Did you invest in PPF, LIC, ELSS, or health insurance?</span>
               <span class="accordion-meta">Optional</span>
             </summary>
             <div class="accordion-body">
+              <p class="subtitle">Only helps if Old Tax Rules turn out cheaper than New Rules (Employer NPS works in both).</p>
               <div class="field-row">
-                <label>Where do you live?
-                  <select name="residency">
-                    <option value="ROR">Living in India (ROR)</option>
-                    <option value="RNOR">Recently moved to India (RNOR)</option>
-                    <option value="NRI">Living abroad (NRI)</option>
-                  </select>
-                </label>
-                <label>Your age
-                  <select name="age">
-                    <option value="under_60">Under 60</option>
-                    <option value="60_to_79">Senior (60–79)</option>
-                    <option value="80_plus">Super Senior (80+)</option>
-                  </select>
-                </label>
                 <label>
-                  <span class="label-row"><span>PPF / ELSS / PF (80C · max ₹1.5L)</span><span class="inr-hint" data-hint-for="sec80C_123"></span></span>
+                  <span class="label-row"><span>PPF, ELSS, LIC, PF <span class="ca-only">(80C · max ₹1.5L)</span></span><span class="inr-hint" data-hint-for="sec80C_123"></span></span>
                   <input type="number" name="sec80C_123" min="0" step="1000" inputmode="numeric" />
                 </label>
-              </div>
-              <div class="field-row">
                 <label>
-                  <span class="label-row"><span>Health insurance — self</span><span class="inr-hint" data-hint-for="sec80D_126_self"></span></span>
+                  <span class="label-row"><span>Health insurance — self <span class="ca-only">(80D)</span></span><span class="inr-hint" data-hint-for="sec80D_126_self"></span></span>
                   <input type="number" name="sec80D_126_self" min="0" step="1000" inputmode="numeric" />
                 </label>
                 <label>
-                  <span class="label-row"><span>Health insurance — parents</span><span class="inr-hint" data-hint-for="sec80D_126_parents"></span></span>
+                  <span class="label-row"><span>Health insurance — parents <span class="ca-only">(80D)</span></span><span class="inr-hint" data-hint-for="sec80D_126_parents"></span></span>
                   <input type="number" name="sec80D_126_parents" min="0" step="1000" inputmode="numeric" />
-                </label>
-                <label>
-                  <span class="label-row"><span>Your own NPS (max ₹50k)</span><span class="inr-hint" data-hint-for="sec80CCD1B_npsSelf"></span></span>
-                  <input type="number" name="sec80CCD1B_npsSelf" min="0" step="1000" inputmode="numeric" />
                 </label>
               </div>
               <div class="field-row">
                 <label>
-                  <span class="label-row"><span>Employer NPS (80CCD(2))</span><span class="inr-hint" data-hint-for="sec80CCD2_employerNps"></span></span>
+                  <span class="label-row"><span>Your own NPS <span class="ca-only">(80CCD(1B) · max ₹50k)</span></span><span class="inr-hint" data-hint-for="sec80CCD1B_npsSelf"></span></span>
+                  <input type="number" name="sec80CCD1B_npsSelf" min="0" step="1000" inputmode="numeric" />
+                </label>
+                <label>
+                  <span class="label-row"><span>Employer NPS <span class="ca-only">(80CCD(2))</span></span><span class="inr-hint" data-hint-for="sec80CCD2_employerNps"></span></span>
                   <input type="number" name="sec80CCD2_employerNps" min="0" step="1000" inputmode="numeric" />
                 </label>
                 <label>
-                  <span class="label-row"><span>Charity donations (80G)</span><span class="inr-hint" data-hint-for="sec80G_donations"></span></span>
+                  <span class="label-row"><span>Charity donations <span class="ca-only">(80G)</span></span><span class="inr-hint" data-hint-for="sec80G_donations"></span></span>
                   <input type="number" name="sec80G_donations" min="0" step="500" inputmode="numeric" />
-                </label>
-                <label>
-                  <span class="label-row"><span>Advance tax paid</span><span class="inr-hint" data-hint-for="advanceTaxPaid"></span></span>
-                  <input type="number" name="advanceTaxPaid" min="0" step="1000" inputmode="numeric" />
                 </label>
               </div>
               <div class="field-row">
+                <label>Advance tax paid <input type="number" name="advanceTaxPaid" min="0" step="1000" inputmode="numeric" /></label>
                 <label>AIS Salary (optional) <input type="number" name="aisSalary" min="0" step="1000" inputmode="numeric" placeholder="Leave blank if matched" /></label>
-                <label>AIS Interest (optional) <input type="number" name="aisInterest" min="0" step="500" inputmode="numeric" placeholder="Leave blank if matched" /></label>
                 <label>Form 26AS TDS (optional) <input type="number" name="form26asTds" min="0" step="1000" inputmode="numeric" placeholder="Leave blank if matched" /></label>
               </div>
               <div class="check-row">
@@ -410,13 +456,13 @@
       <!-- SCREEN 4: YOUR ANSWER -->
       <section id="step-result" class="wizard-step medium" hidden></section>
 
-      <!-- SCREEN 5: DOWNLOAD & FILE ITR (includes Address/Bank form only when filing) -->
+      <!-- SCREEN 5: DOWNLOAD & FILE -->
       <section id="step-file" class="wizard-step medium" hidden>
         <div id="file-hero-slot"></div>
 
         <details class="card accordion-card" id="sec-filing-details">
           <summary class="accordion-head">
-            <span class="accordion-title">Your Name, PAN, Address &amp; Bank (for the JSON file)</span>
+            <span class="accordion-title">Your Name, PAN, Address &amp; Bank (needed inside your tax file)</span>
             <span class="accordion-meta" id="meta-address">Check before download</span>
           </summary>
           <div class="accordion-body">
@@ -465,14 +511,14 @@
         <div id="file-body-slot"></div>
       </section>
 
-      <!-- SCREEN 6: EXTRA TOOLS (What-If, Advance Tax, Rent vs Loan, TDS/Snapshots, Notices & Rules) -->
+      <!-- SCREEN 6: EXTRA TOOLS -->
       <section id="step-tools" class="wizard-step medium" hidden></section>
     </main>
 
-    <!-- Undo / feedback toast -->
+    <!-- Toast -->
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Plain-English Privacy & Local Data Dialog -->
+    <!-- Privacy & Data Modal -->
     <dialog id="privacy-dialog" class="modal" aria-labelledby="privacy-title">
       <div class="modal-head">
         <h2 id="privacy-title">Your Privacy &amp; Data</h2>
@@ -483,7 +529,7 @@
         <ul class="plain-list">
           <li><strong>Saved in this browser:</strong> Your numbers, notice log, and snapshots stay in your browser's local storage so you don't lose work if you refresh.</li>
           <li><strong>Files you add:</strong> PDFs, photos, and CSVs are read only on your device and cleared when you close the tab.</li>
-          <li><strong>External AI links:</strong> If you click <em>Open in ChatGPT</em> or <em>Open in Claude</em>, only that summary text is sent to them. Nothing is sent unless you click.</li>
+          <li><strong>External AI links:</strong> Nothing is sent to ChatGPT or Claude unless you explicitly click those links.</li>
           <li><strong>You file yourself:</strong> Final filing is done manually by you on <code>incometax.gov.in</code>.</li>
         </ul>
       </div>

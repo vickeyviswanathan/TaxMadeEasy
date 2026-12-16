@@ -94,6 +94,17 @@ const ITR_SCHEMA_FILES: Partial<Record<ITRForm, string>> = {
 };
 
 const STARTED_KEY = 'taxmadeeasy.started.v1';
+const MODE_KEY = 'taxmadeeasy.mode.v1';
+
+const SIMPLE_FORM_COPY: Record<ITRForm, string> = {
+  'ITR-1': 'We picked ITR-1 — the simplest form for salaried people.',
+  'ITR-2': 'We picked ITR-2 — needed for shares, mutual funds, crypto, foreign assets, or higher income.',
+  'ITR-3': 'We picked ITR-3 — needed for F&O trading or full business accounts.',
+  'ITR-4': 'We picked ITR-4 — the simple form for freelancers and small businesses.',
+  'ITR-5': 'We picked ITR-5 — the official form for Partnership Firms and LLPs.',
+  'ITR-6': 'We picked ITR-6 — the official form for Companies.',
+  'ITR-7': 'We picked ITR-7 — the official form for Trusts, Societies, and NGOs.',
+};
 
 const inr = (n: number): string => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const shortInr = (n: number): string => {
@@ -108,8 +119,10 @@ const esc = (s: string): string =>
   s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] || ch));
 
 type StepId = 'start' | 'who' | 'sources' | 'numbers' | 'result' | 'file' | 'tools';
+type ViewMode = 'simple' | 'ca';
 
 const hasSavedSession = Boolean(localStorage.getItem(STARTED_KEY));
+let viewMode: ViewMode = localStorage.getItem(MODE_KEY) === 'ca' ? 'ca' : 'simple';
 let state: TaxpayerInput = hasSavedSession ? loadPersistedState(localStorage) : { ...BLANK_INPUT };
 let noticeCases: NoticeCaseEntry[] = loadNoticeCases(localStorage);
 let manualNoticeId: string = NOTICE_CATALOG[0].id;
@@ -136,6 +149,7 @@ const eraSelect = document.getElementById('era-select') as HTMLSelectElement;
 const liveStatus = document.getElementById('live-status') as HTMLElement;
 const toastEl = document.getElementById('toast') as HTMLElement;
 const wizardNav = document.getElementById('wizard-nav') as HTMLElement;
+const caNav = document.getElementById('ca-nav') as HTMLElement;
 const wizardStepLabel = document.getElementById('wizard-step-label') as HTMLElement;
 const progressTrack = document.getElementById('progress-track') as HTMLElement;
 const progressFill = document.getElementById('progress-fill') as HTMLElement;
@@ -281,22 +295,24 @@ function updateSourceTogglesUI(): void {
   const nextBtn = document.getElementById('sources-next-btn');
   if (nextBtn) {
     nextBtn.textContent =
-      selectedSources.size === 0 ? 'Just salary & bank interest →' : `Continue (${selectedSources.size} selected) →`;
+      selectedSources.size === 0 ? 'None of these — just salary →' : `Continue (${selectedSources.size} selected) →`;
   }
 }
 
 function updateVisibleNumberGroups(): void {
+  const isCa = viewMode === 'ca';
   const isEntity =
     state.taxpayerType === 'firm_llp' || state.taxpayerType === 'company' || state.taxpayerType === 'trust_aop';
   const showCore = !isEntity;
-  const showStocks = !isEntity && selectedSources.has('stocks');
-  const showCrypto = !isEntity && selectedSources.has('crypto');
+  const showStocks = !isEntity && (isCa || selectedSources.has('stocks'));
+  const showCrypto = !isEntity && (isCa || selectedSources.has('crypto'));
   const showBiz =
+    isCa ||
     selectedSources.has('freelance') ||
     selectedSources.has('fno') ||
     state.taxpayerType === 'firm_llp' ||
     state.taxpayerType === 'company';
-  const showHousing = !isEntity && selectedSources.has('housing');
+  const showHousing = !isEntity && (isCa || selectedSources.has('housing'));
   const showBooks =
     state.businessMode === 'regular_books' || state.taxpayerType === 'firm_llp' || state.taxpayerType === 'company';
   const showEntityCard = isEntity || showBooks;
@@ -305,6 +321,8 @@ function updateVisibleNumberGroups(): void {
     const el = document.getElementById(id);
     if (el) el.hidden = hidden;
   };
+  setHidden('grp-ca-profile', !isCa);
+  setHidden('ca-sample-btn', !isCa);
   setHidden('grp-core', !showCore);
   setHidden('grp-stocks', !showStocks);
   setHidden('grp-crypto', !showCrypto);
@@ -313,6 +331,38 @@ function updateVisibleNumberGroups(): void {
   setHidden('grp-entity', !showEntityCard);
   setHidden('entity-fields', !isEntity);
   setHidden('business-books-fields', !showBooks);
+}
+
+function updateSalarySanityNudge(): void {
+  const el = document.getElementById('salary-sanity-nudge');
+  if (!el) return;
+  const s = state.grossSalary || 0;
+  if (viewMode === 'simple' && s > 0 && s <= 150_000) {
+    el.hidden = false;
+    el.textContent = `Entered ${inr(s)} — is that monthly? Enter your full 12-month yearly total.`;
+  } else {
+    el.hidden = true;
+  }
+}
+
+function setViewMode(mode: ViewMode): void {
+  viewMode = mode;
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    // Ignore
+  }
+  document.body.classList.toggle('mode-ca', mode === 'ca');
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(btn => {
+    const active = btn.dataset.mode === mode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  if (mode === 'ca' && (currentStep === 'start' || currentStep === 'who' || currentStep === 'sources')) {
+    goToStep('numbers');
+  } else {
+    goToStep(currentStep);
+  }
 }
 
 function updateInrHints(): void {
@@ -336,9 +386,15 @@ function goToStep(step: StepId): void {
     if (el) el.hidden = s !== step;
   }
 
-  const showNav = step !== 'start';
-  wizardNav.hidden = !showNav;
-  progressTrack.hidden = !showNav || step === 'tools';
+  const isCa = viewMode === 'ca';
+  const showSimpleNav = !isCa && step !== 'start';
+  wizardNav.hidden = !showSimpleNav;
+  progressTrack.hidden = !showSimpleNav || step === 'tools';
+  caNav.hidden = !isCa;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-ca-step]').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.caStep === step);
+  });
 
   const navToolsBtn = document.getElementById('nav-tools-btn');
   if (navToolsBtn) navToolsBtn.hidden = step === 'tools' || step === 'who' || step === 'sources';
@@ -733,6 +789,7 @@ function renderAll(): void {
   updateSourceTogglesUI();
   updateVisibleNumberGroups();
   updateInrHints();
+  updateSalarySanityNudge();
 
   const comp = compareTaxRegimes(state);
   const rec = comp[comp.recommended];
@@ -744,7 +801,10 @@ function renderAll(): void {
 
   const numbersReason = document.getElementById('numbers-form-reason');
   if (numbersReason) {
-    numbersReason.textContent = `Auto-selected ${routing.form} · ${routing.reasons[0] || ''}`;
+    numbersReason.textContent =
+      viewMode === 'ca'
+        ? `${routing.form} · ${routing.reasons[0] || ''}`
+        : SIMPLE_FORM_COPY[routing.form];
   }
 
   // Update address badge
@@ -775,19 +835,38 @@ function renderAll(): void {
         ? `${comp.recommended === 'new' ? 'New Tax Rules' : 'Old Tax Rules'} save you ${inr(comp.savings)} compared to ${comp.recommended === 'new' ? 'Old' : 'New'} Rules. Total tax is ${inr(rec.totalTaxPayable)}.`
         : `Both New and Old Rules give the same total tax (${inr(rec.totalTaxPayable)}).`;
 
+    const formLine = viewMode === 'ca' ? routing.reasons[0] || '' : SIMPLE_FORM_COPY[routing.form];
+    const netLineLabel =
+      rec.netPayableOrRefund > 0
+        ? 'Left to pay'
+        : rec.netPayableOrRefund < 0
+          ? 'Refund coming to your bank'
+          : 'Final balance';
+
+    const regimeHint = isEntity
+      ? ''
+      : '<p class="subtitle" style="margin-bottom:10px;">New Rules = lower tax rates, no paperwork. Old Rules = only cheaper if you have large rent, insurance, or tax-saving claims.</p>';
+
     resEl.innerHTML = `
       <div class="answer-hero ${rec.netPayableOrRefund > 0 ? 'is-pay' : ''}">
         <div class="answer-kicker">
           <span class="badge badge-ok">${esc(routing.form)}</span>
-          <span>${esc(routing.reasons[0] || '')}</span>
+          <span>${esc(formLine)}</span>
         </div>
         <h1>${esc(headline)}</h1>
         <p>${esc(sub)}</p>
+        <ul class="receipt-box">
+          <li><span>Total tax for the year</span><span class="num">${inr(rec.totalTaxPayable)}</span></li>
+          <li><span>Already paid (TDS / advance tax)</span><span class="num">− ${inr(totalPaid)}</span></li>
+          <li class="receipt-total"><span>${netLineLabel}</span><span class="num">${inr(Math.abs(rec.netPayableOrRefund))}</span></li>
+        </ul>
         <div class="answer-actions">
-          <button type="button" id="go-file-btn" class="btn btn-primary btn-lg">Download ${esc(routing.form)} JSON &amp; Filing Steps →</button>
+          <button type="button" id="go-file-btn" class="btn btn-primary btn-lg">${viewMode === 'ca' ? `Export Official ${esc(routing.form)} JSON →` : 'Download Your Tax File &amp; Steps →'}</button>
           <button type="button" id="edit-numbers-btn" class="btn btn-secondary">Edit my numbers</button>
         </div>
       </div>
+
+      ${regimeHint}
 
       ${
         isEntity
@@ -850,13 +929,13 @@ function renderAll(): void {
     heroSlot.innerHTML = `
       <div class="card" style="border-top:3px solid var(--navy);">
         <div class="action-top">
-          <span class="badge badge-ok">Checked against official Income Tax schema</span>
+          <span class="badge badge-ok">Checked against official Income Tax rules</span>
           ${routing.form === 'ITR-7' ? '<span class="badge badge-warn">BETA · Draft schema</span>' : ''}
         </div>
-        <h2>Download your ${esc(routing.form)} file</h2>
-        <p class="subtitle">We validate every field against the official CBDT schema before saving.</p>
+        <h2>${viewMode === 'ca' ? `Download Official ${esc(routing.form)} JSON` : 'Download your ready-to-upload tax file'}</h2>
+        <p class="subtitle">${viewMode === 'ca' ? 'Validated against vendored CBDT draft-04 JSON schema before download.' : `Saves your official ${esc(routing.form)} (.json) file to your Downloads folder — accepted directly by incometax.gov.in.`}</p>
         <div class="btn-row">
-          ${exportDraft ? `<button type="button" id="download-itr-btn" class="btn btn-primary btn-lg">Download ${esc(routing.form)} JSON</button>` : ''}
+          ${exportDraft ? `<button type="button" id="download-itr-btn" class="btn btn-primary btn-lg">${viewMode === 'ca' ? `Download ${esc(routing.form)} JSON` : 'Download Your Tax File'}</button>` : ''}
           <button type="button" id="download-state-btn" class="btn btn-secondary">Save backup (.json)</button>
         </div>
         <div id="export-errors" hidden></div>
@@ -864,28 +943,34 @@ function renderAll(): void {
 
     bodySlot.innerHTML = `
       <div class="card">
-        <h2>How to file on incometax.gov.in (3 steps)</h2>
+        <h2>How to file on incometax.gov.in (tick off as you go)</h2>
         <ol class="portal-steps">
           <li class="portal-step">
-            <span class="portal-num">1</span>
-            <div>
-              <strong>Download your ${esc(routing.form)} JSON</strong>
-              <p>Click the navy button above. It saves a <code>.json</code> file to your Downloads folder.</p>
-            </div>
+            <label class="portal-check">
+              <input type="checkbox" data-portal-tick="1" />
+              <div>
+                <strong>1. Download your ${esc(routing.form)} file</strong>
+                <p>Click the navy button above. It saves the file to your Downloads folder.</p>
+              </div>
+            </label>
           </li>
           <li class="portal-step">
-            <span class="portal-num">2</span>
-            <div>
-              <strong>Upload on <a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener noreferrer">incometax.gov.in</a></strong>
-              <p>Log in with PAN → <strong>e-File → Income Tax Returns → File Income Tax Return</strong> → pick <strong>AY 2026–27</strong> → choose <strong>Offline</strong> → upload your JSON file.</p>
-            </div>
+            <label class="portal-check">
+              <input type="checkbox" data-portal-tick="2" />
+              <div>
+                <strong>2. Upload on <a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener noreferrer">incometax.gov.in</a></strong>
+                <p>Log in with PAN → <strong>e-File → Income Tax Returns → File Income Tax Return</strong> → pick <strong>AY 2026–27</strong> → choose <strong>Offline</strong> → upload the downloaded file.</p>
+              </div>
+            </label>
           </li>
           <li class="portal-step">
-            <span class="portal-num">3</span>
-            <div>
-              <strong>Check &amp; e-Verify with Aadhaar OTP</strong>
-              <p>${rec.netPayableOrRefund > 0 ? `Pay ${inr(rec.netPayableOrRefund)} balance tax, then ` : ''}Confirm the numbers match below and e-Verify with Aadhaar OTP.</p>
-            </div>
+            <label class="portal-check">
+              <input type="checkbox" data-portal-tick="3" />
+              <div>
+                <strong>3. Check &amp; e-Verify with Aadhaar OTP</strong>
+                <p>${rec.netPayableOrRefund > 0 ? `Pay ${inr(rec.netPayableOrRefund)} balance tax, then ` : ''}Confirm the numbers match below and verify with Aadhaar OTP to finish.</p>
+              </div>
+            </label>
           </li>
         </ol>
       </div>
@@ -948,6 +1033,11 @@ function renderAll(): void {
       } catch {
         announce('Clipboard blocked.');
       }
+    });
+    bodySlot.querySelectorAll<HTMLInputElement>('[data-portal-tick]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.closest('.portal-step')?.classList.toggle('is-done', cb.checked);
+      });
     });
   }
 
@@ -1136,7 +1226,23 @@ async function handleFiles(files: FileList | null): Promise<void> {
 }
 
 // Event wiring
-document.getElementById('brand-home-btn')?.addEventListener('click', () => goToStep('start'));
+document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => setViewMode((btn.dataset.mode as ViewMode) || 'simple'));
+});
+document.querySelectorAll<HTMLButtonElement>('[data-ca-step]').forEach(btn => {
+  btn.addEventListener('click', () => goToStep((btn.dataset.caStep as StepId) || 'numbers'));
+});
+document.getElementById('ca-sample-btn')?.addEventListener('click', () => {
+  state = { ...SAMPLE_COMPLEX };
+  selectedSources.clear();
+  syncSourcesFromState();
+  saveState();
+  syncFormsFromState();
+  renderAll();
+  showToast('Loaded complex sample case (₹24L salary + stocks + Binance).');
+});
+
+document.getElementById('brand-home-btn')?.addEventListener('click', () => goToStep(viewMode === 'ca' ? 'numbers' : 'start'));
 document.getElementById('back-btn')?.addEventListener('click', () => goBack());
 document.getElementById('nav-tools-btn')?.addEventListener('click', () => goToStep('tools'));
 
@@ -1273,4 +1379,10 @@ document.getElementById('clear-all-storage-btn')?.addEventListener('click', () =
 
 syncSourcesFromState();
 syncFormsFromState();
-goToStep('start');
+document.body.classList.toggle('mode-ca', viewMode === 'ca');
+document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(btn => {
+  const active = btn.dataset.mode === viewMode;
+  btn.classList.toggle('is-active', active);
+  btn.setAttribute('aria-pressed', String(active));
+});
+goToStep(viewMode === 'ca' ? 'numbers' : 'start');
