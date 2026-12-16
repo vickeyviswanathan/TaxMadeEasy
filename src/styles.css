@@ -192,7 +192,11 @@ body.mode-ca .ca-only { display: inline; font-weight: 500; color: var(--muted); 
   cursor: pointer;
   white-space: nowrap;
 }
-.privacy-pill-full { display: none; }
+.desktop-only-pill, .desktop-only-era { display: none; }
+.mobile-meta-foot {
+  margin: 10px 0 0;
+  text-align: center;
+}
 
 .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .dot-ok { background: var(--ok); }
@@ -450,7 +454,7 @@ fieldset.card legend + * { clear: both; }
   justify-content: center;
   gap: 7px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 10px 16px;
   border-radius: 10px;
   border: 1px solid transparent;
   font-family: inherit;
@@ -458,7 +462,9 @@ fieldset.card legend + * { clear: both; }
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  white-space: nowrap;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .btn-lg { min-height: 50px; font-size: 0.95rem; border-radius: 12px; }
@@ -758,7 +764,9 @@ pre.prompt-box { margin: 0; background: #0b1f3a; color: #f8fafc; padding: 12px; 
   .container { padding: 0 24px; }
   .brand-name { font-size: 1.02rem; }
   .ca-word { display: inline; }
-  .privacy-pill-full { display: inline; }
+  .desktop-only-pill { display: inline-flex; }
+  .desktop-only-era { display: inline-flex; }
+  .mobile-meta-foot { display: none; }
   .ca-nav { display: flex; gap: 8px; }
   .ca-tab { padding: 0 16px; font-size: 0.85rem; }
   .ca-tab-short { display: none; }

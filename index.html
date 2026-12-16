@@ -27,15 +27,15 @@
             <button type="button" class="mode-btn is-active" data-mode="simple" aria-pressed="true">Simple</button>
             <button type="button" class="mode-btn" data-mode="ca" aria-pressed="false">CA<span class="ca-word"> View</span></button>
           </div>
-          <button type="button" id="privacy-btn" class="privacy-pill" aria-haspopup="dialog" aria-controls="privacy-dialog" aria-label="Privacy and your data">
+          <button type="button" id="privacy-btn" class="privacy-pill desktop-only-pill" aria-haspopup="dialog" aria-controls="privacy-dialog">
             <span class="status-dot dot-ok" aria-hidden="true"></span>
-            <span class="privacy-pill-full">Private</span>
+            <span>Private</span>
           </button>
-          <label class="era-wrap">
+          <label class="era-wrap desktop-only-era">
             <span class="sr-only">Select financial year</span>
             <select id="era-select" aria-label="Select financial year">
-              <option value="AY_2026_27_ACT_1961">FY 25–26</option>
-              <option value="TY_2026_27_ACT_2025">FY 26–27</option>
+              <option value="AY_2026_27_ACT_1961">Apr 2025 – Mar 2026</option>
+              <option value="TY_2026_27_ACT_2025">Apr 2026 – Mar 2027</option>
             </select>
           </label>
         </div>
@@ -69,33 +69,36 @@
       <!-- SCREEN 0: CALM START (Simple Mode) -->
       <section id="step-start" class="wizard-step narrow">
         <div class="card hero-start">
-          <h1>Know your tax in 2 minutes. No CA jargon.</h1>
+          <h1>File your taxes without paying a CA.</h1>
           <p class="lead">
-            Add your Form 16 or answer 3 easy questions. We pick the right form, show how to pay the least tax, and prepare your ready-to-upload file.
+            Add your Form 16 or answer 3 easy questions. We check for notice traps, find your lowest tax, and prepare your ready-to-upload file for Apr 2025 – Mar 2026.
           </p>
           <p class="reassure">
             <span class="status-dot dot-ok" aria-hidden="true"></span>
-            Your files stay on your phone or laptop and are never sent online.
+            Private: your files stay on your phone or laptop and are never sent online.
           </p>
           <div class="start-actions">
             <button type="button" id="start-upload-btn" class="btn btn-primary btn-lg btn-block">Add Form 16 or Bank PDF</button>
-            <button type="button" id="start-questions-btn" class="btn btn-secondary btn-lg btn-block">No files handy? Answer 3 easy questions →</button>
+            <button type="button" id="start-questions-btn" class="btn btn-secondary btn-lg btn-block">Type my numbers instead →</button>
           </div>
 
           <details class="helper-drawer">
-            <summary>Where do I get Form 16, bank interest, or AIS?</summary>
+            <summary>Don't know where to get Form 16 or bank interest?</summary>
             <ul>
-              <li><strong>Form 16:</strong> Sent by your company HR/payroll every June.</li>
-              <li><strong>Bank / FD interest:</strong> Open your bank app → <em>Statements → Tax / Interest Certificate</em>.</li>
-              <li><strong>AIS (optional):</strong> Log in at <code>incometax.gov.in</code> → <em>Services → AIS</em>.</li>
+              <li><strong>Form 16:</strong> Sent by your office HR/payroll every June.</li>
+              <li><strong>Bank / FD interest:</strong> Bank app → <em>Statements → Tax / Interest Certificate</em>.</li>
+              <li><strong>No files right now?</strong> Just tap <em>Type my numbers instead</em> — takes 2 minutes.</li>
             </ul>
           </details>
 
           <div class="start-footer">
-            <button type="button" id="start-sample-btn" class="text-link">Just exploring? Try a sample case</button>
+            <button type="button" id="start-sample-btn" class="text-link">Try an example first</button>
             <button type="button" id="start-resume-btn" class="text-link" hidden>Resume my saved numbers →</button>
           </div>
         </div>
+        <p class="mobile-meta-foot">
+          <button type="button" id="mobile-privacy-link" class="text-link">Privacy &amp; clear data</button>
+        </p>
       </section>
 
       <!-- SCREEN 1: WHO IS THIS FOR? -->

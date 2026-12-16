@@ -1361,9 +1361,11 @@ eraSelect.addEventListener('change', () => {
 
 // Privacy modal
 const privacyDialog = document.getElementById('privacy-dialog') as HTMLDialogElement | null;
-document.getElementById('privacy-btn')?.addEventListener('click', () => {
+const openPrivacy = (): void => {
   if (privacyDialog && typeof privacyDialog.showModal === 'function') privacyDialog.showModal();
-});
+};
+document.getElementById('privacy-btn')?.addEventListener('click', openPrivacy);
+document.getElementById('mobile-privacy-link')?.addEventListener('click', openPrivacy);
 document.getElementById('privacy-close-btn')?.addEventListener('click', () => privacyDialog?.close());
 document.getElementById('privacy-done-btn')?.addEventListener('click', () => privacyDialog?.close());
 document.getElementById('clear-all-storage-btn')?.addEventListener('click', () => {
