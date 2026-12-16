@@ -313,6 +313,54 @@ body.mode-ca .ca-only-era { display: inline-flex; }
   flex-direction: column;
   gap: 10px;
 }
+.start-dropzone {
+  padding: 12px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.start-dropzone.is-drag {
+  border-color: var(--navy);
+  background: #edf3f9;
+}
+.drop-micro {
+  display: block;
+  margin-top: 7px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 31, 58, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: none;
+}
+.drop-overlay-card {
+  background: var(--surface);
+  border: 2px dashed var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.drop-overlay-card strong {
+  display: block;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+.drop-overlay-card span {
+  font-size: 0.86rem;
+  color: var(--ok);
+  font-weight: 600;
+}
 .helper-drawer {
   margin-top: 16px;
   font-size: 0.84rem;

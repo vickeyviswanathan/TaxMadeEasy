@@ -1299,6 +1299,39 @@ document.getElementById('start-upload-btn')?.addEventListener('click', () => fil
 document.getElementById('numbers-upload-btn')?.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', () => void handleFiles(fileInput.files));
 
+// Drag-and-drop support (works on Start dropzone and anywhere on the page)
+const startDropzone = document.getElementById('start-dropzone');
+const dropOverlay = document.getElementById('drop-overlay');
+let dragDepth = 0;
+
+window.addEventListener('dragenter', e => {
+  if (!e.dataTransfer?.types?.includes('Files')) return;
+  e.preventDefault();
+  dragDepth++;
+  if (dropOverlay) dropOverlay.hidden = false;
+  startDropzone?.classList.add('is-drag');
+});
+window.addEventListener('dragover', e => {
+  if (!e.dataTransfer?.types?.includes('Files')) return;
+  e.preventDefault();
+});
+window.addEventListener('dragleave', () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) {
+    if (dropOverlay) dropOverlay.hidden = true;
+    startDropzone?.classList.remove('is-drag');
+  }
+});
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  dragDepth = 0;
+  if (dropOverlay) dropOverlay.hidden = true;
+  startDropzone?.classList.remove('is-drag');
+  if (e.dataTransfer?.files?.length) {
+    void handleFiles(e.dataTransfer.files);
+  }
+});
+
 document.getElementById('start-questions-btn')?.addEventListener('click', () => {
   state = { ...BLANK_INPUT, era: eraSelect.value as TaxEra };
   selectedSources.clear();

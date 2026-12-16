@@ -82,7 +82,10 @@
             <span data-i18n="reassure">Private: your files stay on your phone or laptop and are never sent online.</span>
           </p>
           <div class="start-actions">
-            <button type="button" id="start-upload-btn" class="btn btn-primary btn-lg btn-block" data-i18n="btnUpload">Add Form 16 or Bank PDF</button>
+            <div id="start-dropzone" class="start-dropzone">
+              <button type="button" id="start-upload-btn" class="btn btn-primary btn-lg btn-block" data-i18n="btnUpload">Add Form 16 or Bank PDF</button>
+              <span class="drop-micro">or drag &amp; drop PDF, CSV, Excel, or JSON here</span>
+            </div>
             <button type="button" id="start-questions-btn" class="btn btn-secondary btn-lg btn-block" data-i18n="btnQuestions">Type my numbers instead →</button>
           </div>
 
@@ -537,6 +540,14 @@
         Rules: AY 2026–27 (Finance Act 2025 · Official CBDT ITR 1–7 Schemas)
       </footer>
     </main>
+
+    <!-- Full-page drag-and-drop overlay -->
+    <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+      <div class="drop-overlay-card">
+        <strong>Drop your tax file(s) anywhere</strong>
+        <span>Read strictly on your device — never sent online</span>
+      </div>
+    </div>
 
     <!-- Toast -->
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
