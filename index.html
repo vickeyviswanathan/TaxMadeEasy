@@ -68,9 +68,44 @@
       <!-- STEP 1: ADD INCOME -->
       <section id="panel-upload" class="panel" role="tabpanel">
         <div id="default-notice" class="info-banner" hidden>
-          <span><strong>Example numbers loaded</strong> (₹15 Lakh salary) so you can see how it works. Add your Form 16 or type your own numbers below.</span>
+          <span><strong>Example numbers loaded</strong> (₹15 Lakh salary) so you can see how it works. Tap what applies to you below, or click Start from ₹0.</span>
           <button type="button" id="start-blank-btn" class="btn btn-secondary btn-sm">Start from ₹0</button>
         </div>
+
+        <!-- 10-second guided picker: auto-selects ITR 1–7 and opens only relevant sections -->
+        <section class="card picker-card" aria-label="Find your ITR form">
+          <div class="picker-head">
+            <div>
+              <h2>Don't know which ITR form to file? Tap what applies to you</h2>
+              <p class="subtitle" style="margin-bottom:0;">We pick the right form (ITR-1 to ITR-7) automatically and open only the boxes you need.</p>
+            </div>
+          </div>
+
+          <div class="picker-group">
+            <span class="picker-label">1. Filing for</span>
+            <div class="pill-group" role="group" aria-label="Who are you filing for">
+              <button type="button" class="choice-pill is-selected" data-pick-type="individual">Myself (Individual)</button>
+              <button type="button" class="choice-pill" data-pick-type="huf">HUF</button>
+              <button type="button" class="choice-pill" data-pick-type="firm_llp">Firm / LLP</button>
+              <button type="button" class="choice-pill" data-pick-type="company">Company</button>
+              <button type="button" class="choice-pill" data-pick-type="trust_aop">Trust / NGO</button>
+            </div>
+          </div>
+
+          <div class="picker-group" id="income-source-pills">
+            <span class="picker-label">2. What did you earn from? (tap all that apply)</span>
+            <div class="pill-group" role="group" aria-label="Income sources">
+              <button type="button" class="choice-pill is-selected" data-pick-source="salary">Salary &amp; Bank Interest</button>
+              <button type="button" class="choice-pill" data-pick-source="stocks">Stocks / Mutual Funds</button>
+              <button type="button" class="choice-pill" data-pick-source="crypto">Crypto / Foreign Assets</button>
+              <button type="button" class="choice-pill" data-pick-source="freelance">Freelance / Small Business</button>
+              <button type="button" class="choice-pill" data-pick-source="fno">F&amp;O / Regular Business</button>
+              <button type="button" class="choice-pill" data-pick-source="housing">House Rent / Home Loan</button>
+            </div>
+          </div>
+
+          <div class="picker-reason" id="picker-reason" aria-live="polite"></div>
+        </section>
 
         <form id="tax-form" class="income-layout" novalidate>
           <!-- Primary column: Drop files + 4 simple inputs -->

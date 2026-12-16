@@ -111,6 +111,69 @@ const whatIf: WhatIfDeltas = { extra80C: 0, extraNpsSelf: 0, annualRentPaid: 0, 
 
 let activeTab: 'upload' | 'verdict' | 'export' | 'tools' = 'upload';
 let toolsSubTab: 'whatif' | 'advance' | 'housing' | 'tds' | 'notices' = 'whatif';
+const pickedSources = new Set<string>(['salary']);
+
+const FORM_SHORT_REASON: Record<ITRForm, string> = {
+  'ITR-1': 'Salary & bank interest',
+  'ITR-2': 'Stocks, crypto, foreign or HUF',
+  'ITR-3': 'F&O or full business books',
+  'ITR-4': 'Freelance / small business',
+  'ITR-5': 'Partnership Firm / LLP',
+  'ITR-6': 'Company',
+  'ITR-7': 'Trust / Society / NGO',
+};
+
+function openDrawer(id: string): void {
+  const el = document.getElementById(id) as HTMLDetailsElement | null;
+  if (el) el.open = true;
+}
+
+function syncPickerUI(routing: ITRRoutingDecision): void {
+  const isEntity =
+    state.taxpayerType === 'firm_llp' || state.taxpayerType === 'company' || state.taxpayerType === 'trust_aop';
+
+  document.querySelectorAll<HTMLButtonElement>('[data-pick-type]').forEach(btn => {
+    btn.classList.toggle('is-selected', btn.dataset.pickType === state.taxpayerType);
+  });
+
+  const srcWrap = document.getElementById('income-source-pills');
+  if (srcWrap) srcWrap.hidden = isEntity;
+
+  const activeStocks = pickedSources.has('stocks') || state.stcg111A > 0 || state.ltcg112A > 0 || state.otherCapitalGains > 0;
+  const activeCrypto =
+    pickedSources.has('crypto') ||
+    state.vdaNetGain > 0 ||
+    state.vdaLoss > 0 ||
+    state.usesForeignCryptoExchange ||
+    state.hasForeignAssetsOrIncome;
+  const activeFreelance = state.businessMode === 'presumptive_44ad' || state.businessMode === 'presumptive_44ada';
+  const activeFno = state.businessMode === 'regular_books' || state.foTurnover > 0 || state.foNetProfit !== 0;
+  const activeHousing =
+    pickedSources.has('housing') ||
+    state.housePropertyCount > 0 ||
+    state.netHousePropertyIncome !== 0 ||
+    (state.annualRentPaid || 0) > 0 ||
+    (state.homeLoanInterest || 0) > 0;
+
+  const map: Record<string, boolean> = {
+    salary: pickedSources.has('salary') || state.grossSalary > 0 || state.otherSourcesInterest > 0,
+    stocks: activeStocks,
+    crypto: activeCrypto,
+    freelance: activeFreelance,
+    fno: activeFno,
+    housing: activeHousing,
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-pick-source]').forEach(btn => {
+    const key = btn.dataset.pickSource || '';
+    btn.classList.toggle('is-selected', Boolean(map[key]));
+  });
+
+  const reasonEl = document.getElementById('picker-reason');
+  if (reasonEl) {
+    const plainReason = routing.reasons[0] || FORM_SHORT_REASON[routing.form];
+    reasonEl.innerHTML = `<strong>Auto-selected ${esc(routing.form)}</strong> — ${esc(plainReason)}`;
+  }
+}
 
 interface IngestedFileRecord {
   result: ParsedImportResult;
@@ -881,6 +944,7 @@ function renderAll(): void {
 
   const riskDot = risk.level === 'HIGH' ? 'dot-danger' : risk.level === 'MEDIUM' ? 'dot-warn' : 'dot-ok';
   const issueCount = risk.findings.length;
+  syncPickerUI(routing);
 
   if (checksBadge) {
     if (issueCount > 0) {
@@ -903,7 +967,7 @@ function renderAll(): void {
       <div class="kpi-cell">
         <span class="kpi-label">Your form</span>
         <span class="kpi-value">${esc(routing.form)}</span>
-        <span class="kpi-sub">${routing.requiredSchedules.length} schedule${routing.requiredSchedules.length === 1 ? '' : 's'}</span>
+        <span class="kpi-sub">${esc(FORM_SHORT_REASON[routing.form])}</span>
       </div>
       <div class="kpi-cell">
         <span class="kpi-label">${isEntity ? 'Tax type' : 'Best option'}</span>
@@ -1277,6 +1341,49 @@ function switchTab(tabId: 'upload' | 'verdict' | 'export' | 'tools'): void {
 
 document.addEventListener('click', e => {
   const target = e.target as HTMLElement;
+  const pickTypeBtn = target.closest<HTMLButtonElement>('[data-pick-type]');
+  if (pickTypeBtn?.dataset.pickType) {
+    const nextType = pickTypeBtn.dataset.pickType as TaxpayerInput['taxpayerType'];
+    state = { ...state, taxpayerType: nextType };
+    if (nextType === 'firm_llp' || nextType === 'company' || nextType === 'trust_aop') {
+      openDrawer('sec-address');
+      if (nextType !== 'trust_aop') openDrawer('sec-business');
+    }
+    saveState();
+    syncFormFromState();
+    renderAll();
+    return;
+  }
+
+  const pickSrcBtn = target.closest<HTMLButtonElement>('[data-pick-source]');
+  if (pickSrcBtn?.dataset.pickSource) {
+    const src = pickSrcBtn.dataset.pickSource;
+    if (src === 'freelance') {
+      const nextMode = state.businessMode === 'presumptive_44ada' || state.businessMode === 'presumptive_44ad' ? 'none' : 'presumptive_44ada';
+      state = { ...state, businessMode: nextMode };
+      if (nextMode !== 'none') openDrawer('sec-business');
+    } else if (src === 'fno') {
+      const nextMode = state.businessMode === 'regular_books' ? 'none' : 'regular_books';
+      state = { ...state, businessMode: nextMode };
+      if (nextMode !== 'none') {
+        openDrawer('sec-business');
+        openDrawer('sec-address');
+      }
+    } else {
+      if (pickedSources.has(src)) {
+        pickedSources.delete(src);
+      } else {
+        pickedSources.add(src);
+        if (src === 'stocks' || src === 'crypto') openDrawer('sec-cg');
+        if (src === 'housing') openDrawer('sec-housing');
+      }
+    }
+    saveState();
+    syncFormFromState();
+    renderAll();
+    return;
+  }
+
   const tabBtn = target.closest<HTMLButtonElement>('[data-tab]');
   if (tabBtn?.dataset.tab) switchTab(tabBtn.dataset.tab as typeof activeTab);
   const jumpBtn = target.closest<HTMLButtonElement>('[data-jump]');
