@@ -231,7 +231,7 @@ function syncFormsFromState(): void {
       const val = getPath(state, input.name);
       if (input instanceof HTMLInputElement && input.type === 'checkbox') {
         input.checked = Boolean(val);
-      } else if (val === undefined || val === null) {
+      } else if (val === undefined || val === null || (input instanceof HTMLInputElement && input.type === 'number' && val === 0)) {
         input.value = '';
       } else {
         input.value = String(val);

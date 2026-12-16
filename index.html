@@ -42,13 +42,6 @@
             <span class="status-dot dot-ok" aria-hidden="true"></span>
             <span>Private</span>
           </button>
-          <label class="era-wrap ca-only-era">
-            <span class="sr-only">Select financial year</span>
-            <select id="era-select" aria-label="Select financial year">
-              <option value="AY_2026_27_ACT_1961">FY 25–26 · File now (1961 Act)</option>
-              <option value="TY_2026_27_ACT_2025">FY 26–27 · Next year (2025 Act)</option>
-            </select>
-          </label>
         </div>
       </div>
     </header>
@@ -209,7 +202,13 @@
           <!-- CA Mode Quick Entity/Profile Bar (only visible in CA View) -->
           <fieldset class="card" id="grp-ca-profile" hidden>
             <legend>Assessee Profile (ITR 1–7 Router)</legend>
-            <div class="field-row">
+            <div class="field-row two-col">
+              <label>Tax Year &amp; Act
+                <select id="era-select" aria-label="Select tax year">
+                  <option value="AY_2026_27_ACT_1961">FY 2025–26 (AY 2026–27 · 1961 Act)</option>
+                  <option value="TY_2026_27_ACT_2025">FY 2026–27 (Tax Year 2026–27 · 2025 Act)</option>
+                </select>
+              </label>
               <label>Taxpayer Type
                 <select name="taxpayerType">
                   <option value="individual">Individual (ITR-1/2/3/4)</option>
@@ -219,6 +218,8 @@
                   <option value="trust_aop">Trust / Institution (ITR-7)</option>
                 </select>
               </label>
+            </div>
+            <div class="field-row two-col">
               <label>Residency
                 <select name="residency">
                   <option value="ROR">ROR (Resident)</option>
@@ -238,7 +239,7 @@
 
           <!-- Core Salary / Interest -->
           <fieldset class="card" id="grp-core">
-            <legend>Your main income &amp; tax already paid (full year in ₹)</legend>
+            <legend>Main income &amp; tax paid (₹ per year)</legend>
             <div class="field-row two-col">
               <label>
                 <span class="label-row"><span data-i18n="salaryLabel">Yearly salary (before tax)</span><span class="inr-hint" data-hint-for="grossSalary"></span></span>
