@@ -211,7 +211,8 @@ body.mode-ca .ca-only { display: inline; font-weight: 500; color: var(--muted); 
   cursor: pointer;
 }
 
-.desktop-only-pill, .desktop-only-era { display: none; }
+.desktop-only-pill, .ca-only-era { display: none; }
+body.mode-ca .ca-only-era { display: inline-flex; }
 .mobile-meta-foot {
   margin: 10px 0 0;
   text-align: center;
@@ -818,7 +819,6 @@ pre.prompt-box { margin: 0; background: #0b1f3a; color: #f8fafc; padding: 12px; 
   .brand-name { font-size: 1.02rem; }
   .ca-word { display: inline; }
   .desktop-only-pill { display: inline-flex; }
-  .desktop-only-era { display: inline-flex; }
   .mobile-meta-foot { display: none; }
   .ca-nav { display: flex; gap: 8px; }
   .ca-tab { padding: 0 16px; font-size: 0.85rem; }
