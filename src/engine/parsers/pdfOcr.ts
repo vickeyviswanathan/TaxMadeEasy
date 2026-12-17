@@ -17,14 +17,24 @@ export interface ExtractedDocumentText {
 async function runBrowserOcr(imageSource: Blob | HTMLCanvasElement | File, onProgress?: (msg: string) => void): Promise<string> {
   onProgress?.('Loading local OCR engine (first time only)...');
   const Tesseract = await import('tesseract.js');
-  const result = await Tesseract.recognize(imageSource, 'eng', {
+  const base = typeof window !== 'undefined' ? window.location.href : 'http://localhost/';
+  const worker = await Tesseract.createWorker('eng', 1, {
+    workerPath: new URL('./ocr/worker.min.js', base).href,
+    corePath: new URL('./ocr/tesseract-core-lstm.wasm.js', base).href,
+    langPath: new URL('./ocr/lang-data', base).href,
+    workerBlobURL: false,
     logger: info => {
       if (info.status === 'recognizing text' && typeof info.progress === 'number') {
         onProgress?.(`Running local OCR (${Math.round(info.progress * 100)}%)...`);
       }
     },
   });
-  return result.data.text || '';
+  try {
+    const result = await worker.recognize(imageSource);
+    return result.data.text || '';
+  } finally {
+    await worker.terminate();
+  }
 }
 
 export async function extractTextFromImageFile(file: File, onProgress?: (msg: string) => void): Promise<ExtractedDocumentText> {

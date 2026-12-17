@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#0B1F3A" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -491,7 +493,7 @@
             <form id="filing-details-form" novalidate>
               <div class="field-row two-col">
                 <label>Full Name (as on PAN) <input type="text" name="fullName" placeholder="e.g. Vivek Sharma" /></label>
-                <label>PAN Number <input type="text" name="pan" maxlength="10" placeholder="ABCDE1234F" /></label>
+                <label>PAN Number <input type="text" name="pan" maxlength="10" placeholder="ABCDE1234F" autocomplete="off" spellcheck="false" /></label>
               </div>
               <div class="field-row">
                 <label>Flat / House No. <input type="text" name="addressProfile.doorNo" maxlength="50" placeholder="e.g. 42, 3rd Floor" /></label>
@@ -509,13 +511,13 @@
               </div>
               <div class="field-row two-col">
                 <label>Date of Birth <input type="date" name="addressProfile.dob" max="2026-03-31" /></label>
-                <label>Mobile Number <input type="text" name="addressProfile.mobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile" /></label>
-                <label>Email <input type="text" name="addressProfile.email" maxlength="125" placeholder="you@example.com" /></label>
+                <label>Mobile Number <input type="text" name="addressProfile.mobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile" autocomplete="off" /></label>
+                <label>Email <input type="text" name="addressProfile.email" maxlength="125" placeholder="you@example.com" autocomplete="off" /></label>
                 <label>Father's Name <input type="text" name="addressProfile.fatherName" maxlength="125" /></label>
               </div>
               <div class="field-row two-col">
-                <label>Bank IFSC <input type="text" name="addressProfile.bankAccounts.0.ifsc" maxlength="11" placeholder="SBIN0001234" /></label>
-                <label>Bank Account No. <input type="text" name="addressProfile.bankAccounts.0.accountNumber" maxlength="20" /></label>
+                <label>Bank IFSC <input type="text" name="addressProfile.bankAccounts.0.ifsc" maxlength="11" placeholder="SBIN0001234" autocomplete="off" spellcheck="false" /></label>
+                <label>Bank Account No. <input type="text" name="addressProfile.bankAccounts.0.accountNumber" maxlength="20" autocomplete="off" spellcheck="false" /></label>
                 <label>Account Type
                   <select name="addressProfile.bankAccounts.0.accountType">
                     <option value="SB">Savings (SB)</option>
@@ -562,9 +564,10 @@
         <p><strong data-i18n="privacyIntro">Everything stays on your phone or laptop. This app has no server and never sends your Form 16, bank PDFs, PAN, or income online.</strong></p>
         <ul class="plain-list">
           <li><strong>Saved in this browser:</strong> Your numbers, notice log, and snapshots stay in your browser's local storage so you don't lose work if you refresh.</li>
-          <li><strong>Files you add:</strong> PDFs, photos, and CSVs are read only on your device and cleared when you close the tab.</li>
-          <li><strong>External AI links:</strong> Nothing is sent to ChatGPT or Claude unless you explicitly click those links.</li>
+          <li><strong>Files &amp; OCR:</strong> PDFs, photos (including self-hosted offline OCR), and CSVs are read strictly on your device with zero third-party requests, and cleared when you close the tab.</li>
+          <li><strong>External AI links:</strong> Nothing is sent to ChatGPT or Claude unless you explicitly copy and paste the summary there (and the summary never includes your PAN, name, or bank details).</li>
           <li><strong>You file yourself:</strong> Final filing is done manually by you on <code>incometax.gov.in</code>.</li>
+          <li><strong>Security &amp; questions:</strong> Report a bug or privacy question via our <a href="https://github.com/vickeyviswanathan/TaxMadeEasy/security/advisories" target="_blank" rel="noopener noreferrer">GitHub security page</a>.</li>
         </ul>
       </div>
       <div class="modal-foot">
@@ -574,10 +577,5 @@
     </dialog>
 
     <script type="module" src="./src/main.ts"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-      }
-    </script>
   </body>
 </html>

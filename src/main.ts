@@ -19,6 +19,9 @@ import {
 import { parseLocalFile, type ParsedImportResult } from './engine/parsers/localParser';
 import {
   STORAGE_KEY,
+  LEGACY_STORAGE_KEY,
+  NOTICE_CASES_KEY,
+  SNAPSHOTS_KEY,
   loadPersistedState,
   rollbackFilePatch,
   snapshotPatchValues,
@@ -951,8 +954,6 @@ function renderAll(): void {
     const heroSlot = document.getElementById('file-hero-slot') as HTMLElement;
     const bodySlot = document.getElementById('file-body-slot') as HTMLElement;
     const exportDraft = pack.itrJsonDraft ?? pack.itr1JsonDraft ?? pack.itr2JsonDraft;
-    const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(pack.aiExplanationPrompt)}`;
-    const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(pack.aiExplanationPrompt)}`;
 
     const challanHtml =
       rec.netPayableOrRefund > 0
@@ -1052,8 +1053,8 @@ function renderAll(): void {
           <pre class="prompt-box">${esc(pack.aiExplanationPrompt)}</pre>
           <div class="btn-row" style="margin-top:10px;">
             <button type="button" id="copy-prompt-btn" class="btn btn-secondary btn-sm">Copy prompt</button>
-            <a href="${claudeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open in Claude</a>
-            <a href="${chatGptUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open in ChatGPT</a>
+            <button type="button" id="open-claude-btn" class="btn btn-secondary btn-sm">Copy &amp; open Claude</button>
+            <button type="button" id="open-chatgpt-btn" class="btn btn-secondary btn-sm">Copy &amp; open ChatGPT</button>
           </div>
         </div>
       </details>`;
@@ -1078,6 +1079,17 @@ function renderAll(): void {
         announce('Clipboard blocked.');
       }
     });
+    const openAiWithCopy = async (url: string, name: string): Promise<void> => {
+      try {
+        await navigator.clipboard.writeText(pack.aiExplanationPrompt);
+        showToast(`Copied prompt — paste it in ${name}.`);
+      } catch {
+        showToast(`Opening ${name} — copy the prompt above and paste it.`);
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    };
+    document.getElementById('open-claude-btn')?.addEventListener('click', () => void openAiWithCopy('https://claude.ai/new', 'Claude'));
+    document.getElementById('open-chatgpt-btn')?.addEventListener('click', () => void openAiWithCopy('https://chatgpt.com/', 'ChatGPT'));
     bodySlot.querySelectorAll<HTMLInputElement>('[data-portal-tick]').forEach(cb => {
       cb.addEventListener('change', () => {
         cb.closest('.portal-step')?.classList.toggle('is-done', cb.checked);
@@ -1459,7 +1471,9 @@ document.getElementById('privacy-close-btn')?.addEventListener('click', () => pr
 document.getElementById('privacy-done-btn')?.addEventListener('click', () => privacyDialog?.close());
 document.getElementById('clear-all-storage-btn')?.addEventListener('click', () => {
   try {
-    localStorage.clear();
+    [STORAGE_KEY, LEGACY_STORAGE_KEY, NOTICE_CASES_KEY, SNAPSHOTS_KEY, STARTED_KEY, MODE_KEY, LANG_KEY].forEach(k =>
+      localStorage.removeItem(k)
+    );
   } catch {
     // Ignore
   }
@@ -1485,3 +1499,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(btn => {
   btn.setAttribute('aria-pressed', String(active));
 });
 goToStep(viewMode === 'ca' ? 'numbers' : 'start');
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}

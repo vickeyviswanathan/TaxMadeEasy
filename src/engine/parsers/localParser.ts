@@ -1,7 +1,25 @@
 import * as XLSX from 'xlsx';
+import { DEFAULT_INPUT } from '../../rules/defaultInput';
 import type { TaxpayerInput } from '../../rules/types';
 import { extractFromDocumentText, type DocumentKind } from './documentExtractors';
 import { extractTextFromImageFile, extractTextFromPdfBuffer, PdfPasswordRequiredError } from './pdfOcr';
+
+const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB client-side guard
+const ALLOWED_INPUT_KEYS = new Set(Object.keys(DEFAULT_INPUT));
+
+function pickAllowedTaxpayerFields(raw: unknown): Partial<TaxpayerInput> {
+  const safe: Record<string, unknown> = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return safe;
+  const defaults = DEFAULT_INPUT as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!ALLOWED_INPUT_KEYS.has(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    const expected = defaults[k];
+    if (expected === undefined || v === null || v === undefined || typeof v === typeof expected) {
+      safe[k] = v;
+    }
+  }
+  return safe as Partial<TaxpayerInput>;
+}
 
 export interface ParsedImportResult {
   fileName: string;
@@ -40,7 +58,7 @@ export function parseAisOrPrefillJson(rawText: string, fileName: string): Parsed
     }
 
     if (typeof data.grossSalary === 'number') {
-      Object.assign(patch, data);
+      Object.assign(patch, pickAllowedTaxpayerFields(data));
       notes.push('Loaded structured TaxpayerInput JSON backup.');
       return { fileName, detectedType: 'ais_or_prefill_json', patch, extractedNotes: notes, warnings };
     }
@@ -218,6 +236,15 @@ export async function parseLocalFile(
   file: File,
   options?: { password?: string; onProgress?: (msg: string) => void }
 ): Promise<ParsedImportResult> {
+  if (file.size > MAX_FILE_BYTES) {
+    return {
+      fileName: file.name,
+      detectedType: 'unknown',
+      patch: {},
+      extractedNotes: [],
+      warnings: ['File is larger than 15 MB. Please upload a smaller PDF, CSV, or spreadsheet.'],
+    };
+  }
   const lower = file.name.toLowerCase();
   if (lower.endsWith('.json')) {
     return parseAisOrPrefillJson(await file.text(), file.name);

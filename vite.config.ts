@@ -14,7 +14,12 @@ function govSchemasPlugin(): Plugin {
     name: 'gov-schemas-static',
     configureServer(server) {
       server.middlewares.use('/schemas', (req, res, next) => {
-        const name = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
+        let name = '';
+        try {
+          name = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
+        } catch {
+          return next();
+        }
         if (!/^[\w.-]+\.json$/.test(name)) return next();
         const file = `${SCHEMA_DIR}/${name}`;
         if (!fs.existsSync(file)) return next();

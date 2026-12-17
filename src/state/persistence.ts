@@ -96,6 +96,22 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
+const ALLOWED_INPUT_KEYS = new Set(Object.keys(DEFAULT_INPUT));
+
+function mergeSafeState(raw: unknown): TaxpayerInput {
+  const next: Record<string, unknown> = { ...(DEFAULT_INPUT as unknown as Record<string, unknown>) };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return next as unknown as TaxpayerInput;
+  const defaults = DEFAULT_INPUT as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!ALLOWED_INPUT_KEYS.has(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    const expected = defaults[k];
+    if (expected === undefined || v === null || v === undefined || typeof v === typeof expected) {
+      next[k] = v;
+    }
+  }
+  return next as unknown as TaxpayerInput;
+}
+
 /**
  * Loads the v2 case state, transparently migrating a legacy v1 payload
  * (old flat fields merged onto the new defaults) on first read.
@@ -103,10 +119,10 @@ export interface StorageLike {
 export function loadPersistedState(storage: StorageLike): TaxpayerInput {
   try {
     const rawV2 = storage.getItem(STORAGE_KEY);
-    if (rawV2) return { ...DEFAULT_INPUT, ...JSON.parse(rawV2) };
+    if (rawV2) return mergeSafeState(JSON.parse(rawV2));
     const rawV1 = storage.getItem(LEGACY_STORAGE_KEY);
     if (rawV1) {
-      const migrated: TaxpayerInput = { ...DEFAULT_INPUT, ...JSON.parse(rawV1) };
+      const migrated: TaxpayerInput = mergeSafeState(JSON.parse(rawV1));
       try {
         storage.setItem(STORAGE_KEY, JSON.stringify(migrated));
       } catch {
