@@ -1,25 +1,10 @@
 import * as XLSX from 'xlsx';
-import { DEFAULT_INPUT } from '../../rules/defaultInput';
+import { pickAllowedTaxpayerFields } from '../../state/persistence';
 import type { TaxpayerInput } from '../../rules/types';
 import { extractFromDocumentText, type DocumentKind } from './documentExtractors';
 import { extractTextFromImageFile, extractTextFromPdfBuffer, PdfPasswordRequiredError } from './pdfOcr';
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB client-side guard
-const ALLOWED_INPUT_KEYS = new Set(Object.keys(DEFAULT_INPUT));
-
-function pickAllowedTaxpayerFields(raw: unknown): Partial<TaxpayerInput> {
-  const safe: Record<string, unknown> = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return safe;
-  const defaults = DEFAULT_INPUT as unknown as Record<string, unknown>;
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (!ALLOWED_INPUT_KEYS.has(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
-    const expected = defaults[k];
-    if (expected === undefined || v === null || v === undefined || typeof v === typeof expected) {
-      safe[k] = v;
-    }
-  }
-  return safe as Partial<TaxpayerInput>;
-}
 
 export interface ParsedImportResult {
   fileName: string;

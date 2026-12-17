@@ -23,6 +23,7 @@ import {
   NOTICE_CASES_KEY,
   SNAPSHOTS_KEY,
   loadPersistedState,
+  savePersistedState,
   rollbackFilePatch,
   snapshotPatchValues,
   loadNoticeCases,
@@ -195,7 +196,7 @@ function showToast(message: string): void {
 function saveState(): void {
   try {
     localStorage.setItem(STARTED_KEY, '1');
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    savePersistedState(localStorage, state);
   } catch {
     // Ignore storage quota errors
   }
